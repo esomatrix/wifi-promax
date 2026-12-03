@@ -108,7 +108,7 @@ Open it at https://wifi-promax.vercel.app
 It measures twice: next to the router, then where you usually sit. Comparing the two tells you whether the Wi-Fi or the provider is the likely cause. It is an estimate.
 
 - A web page cannot see the router, the signal, the devices or nearby networks. Only the dashboard can.
-- Each test downloads up to 9 MB from Cloudflare's public speed test, so Cloudflare sees the visitor's internet address. Results stay on the page.
+- Each test downloads for 8 seconds, at most 40 MB, from Cloudflare's public speed test, so Cloudflare sees the visitor's internet address. Results stay on the page.
 
 ## Safety and privacy
 
