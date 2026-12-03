@@ -13,7 +13,7 @@ See what your Wi-Fi is doing, in plain words, and get told what to do about it. 
 | Part | What it is | Needs |
 |---|---|---|
 | **Speed ProMax** | A page that tells you if the slow part is your Wi-Fi or your provider | Any browser |
-| **Wifi ProMax** | A page on your own computer that shows your Wi-Fi second by second | Python 3 |
+| **Wifi ProMax** | A page on your own computer that shows your Wi-Fi second by second | Mac, Windows or Linux |
 
 Neither one uses AI, and neither one changes any setting. A separate project, [Wifi ProMax Tuner](https://github.com/esomatrix/wifi-promax-tuner), lets a coding agent change settings for you.
 
@@ -34,7 +34,37 @@ It also draws **where the delay happens**: your computer, your router and the in
 
 ### Get it
 
-No account is needed.
+No account is needed. The apps bring everything they need, including Python.
+
+| Your computer | Download version 1.3.0 |
+|---|---|
+| Mac (Apple or Intel chip, macOS 11 or newer) | [Wifi-ProMax-1.3.0-mac.dmg](https://github.com/esomatrix/wifi-promax/releases/download/v1.3.0/Wifi-ProMax-1.3.0-mac.dmg) |
+| Windows 10 or 11 (most PCs) | [Wifi-ProMax-1.3.0-windows-x64-Setup.exe](https://github.com/esomatrix/wifi-promax/releases/download/v1.3.0/Wifi-ProMax-1.3.0-windows-x64-Setup.exe) |
+| Windows on ARM | [Wifi-ProMax-1.3.0-windows-arm64-Setup.exe](https://github.com/esomatrix/wifi-promax/releases/download/v1.3.0/Wifi-ProMax-1.3.0-windows-arm64-Setup.exe) |
+| Ubuntu or Debian (most PCs) | [wifi-promax_1.3.0_amd64.deb](https://github.com/esomatrix/wifi-promax/releases/download/v1.3.0/wifi-promax_1.3.0_amd64.deb) |
+| Ubuntu or Debian on ARM | [wifi-promax_1.3.0_arm64.deb](https://github.com/esomatrix/wifi-promax/releases/download/v1.3.0/wifi-promax_1.3.0_arm64.deb) |
+
+**These are test builds. Please know this first:**
+
+- **Mac:** Apple has not notarized the app, so your Mac stops it the first time.
+- **Windows:** the setup programs are not signed, so Windows may show a warning. They have **not yet been installed on a real Windows PC**.
+- **Linux:** the packages were tried on Debian only.
+
+**On a Mac:** open the file and drag **Wifi ProMax** onto **Applications**. Open it from there. The Mac says **Not Opened**: press **Done**. Open **System Settings**, **Privacy & Security**, scroll to the bottom and press **Open Anyway**. Press it again and use Touch ID or your Mac password. If it asks about your local network or location, press **Allow**, so it can see your devices and the names of nearby Wi-Fi.
+
+**On Windows:** open the file. If a blue warning shows, press **More info**, then **Run anyway**. Press **Install**, then **Finish**. Later you find it in the Start menu.
+
+**On Ubuntu or Debian:** open a terminal in your Downloads folder and run the line below. It asks for your password. Then open **Wifi ProMax** from your apps menu.
+
+```bash
+sudo apt install ./wifi-promax_1.3.0_*.deb
+```
+
+To stop Wifi ProMax, close its window. To let it remember your week, leave it open.
+
+#### Without installing an app
+
+This way needs Python 3, which is free.
 
 **Mac and Linux:** open Terminal, paste this line and press Return. It asks for no password. [See what it does](docs/start.sh).
 
@@ -42,25 +72,13 @@ No account is needed.
 curl -fsSL https://esomatrix.github.io/wifi-promax/start.sh | sh
 ```
 
-It makes one folder named `Wifi ProMax` in your home folder. Run the same line again to update. Delete the folder to remove it.
+It makes one folder named `Wifi ProMax` in your home folder. Run the same line again to update. Delete the folder to remove it. On a Mac, Python comes with Apple's command line tools, and your Mac offers to install them if they are missing. On Linux, Python is usually there already.
 
-**Windows:** [download wifi-promax-windows.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-windows.zip), right-click it and choose **Extract All**, then double-click **Start Wifi ProMax.bat**. If a blue warning shows, press **More info**, then **Run anyway**.
+**Windows:** [download wifi-promax-windows.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-windows.zip), right-click it and choose **Extract All**, then double-click **Start Wifi ProMax.bat**. If Python is missing, it offers to install it.
 
-<details>
-<summary>Zip files for Mac and Linux</summary>
+Zip files for [Mac](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-mac.zip) and [Linux](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-linux.zip) are there too. On every system your browser opens `http://127.0.0.1:8765`.
 
-- [wifi-promax-mac.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-mac.zip): double-click **Start Wifi ProMax.command**. The Mac says **Not Opened**, because the file has no paid Apple signature. Press **Done**. Open **System Settings**, **Privacy & Security**, scroll to the bottom and press **Open Anyway**. Press it again and use Touch ID or your Mac password.
-- [wifi-promax-linux.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-linux.zip): in a terminal in that folder, run `sh start-wifi-promax.sh`.
-
-</details>
-
-Your browser opens `http://127.0.0.1:8765`. To stop it, close the small window that appeared. To let it remember your week, leave that window open.
-
-It needs Python 3, which is free:
-
-- **macOS:** it comes with Apple's command line tools. If they are missing, your Mac offers to install them.
-- **Windows:** if it is missing, the start file offers to install it.
-- **Linux:** it is usually there already. The list of nearby networks needs NetworkManager (`nmcli`).
+The list of nearby networks on Linux needs NetworkManager (`nmcli`).
 
 ### Look before you run it
 
@@ -105,6 +123,9 @@ It measures twice: next to the router, then where you usually sit. Comparing the
 
 | Part | Status |
 |---|---|
+| Mac app 1.3.0 | Opened, quit, reopened and force-closed on a real Mac with an Apple chip. The Intel part was run with Apple's Rosetta. **Not yet tried on a real Intel Mac** |
+| Windows setup programs 1.3.0 | Their contents were checked against this source. **Not yet installed or opened on any Windows PC** |
+| Linux packages 1.3.0 | The dashboard was started on Debian, on both kinds of computer. The app window was tried on ARM only. **Not yet tried on Ubuntu** |
 | Dashboard on macOS 15 | Tested on a real Mac |
 | Dashboard on Windows | Starts and passes its tests on GitHub's Windows computers. **Not yet run on a home computer with Wi-Fi** |
 | Dashboard on Linux | Starts and passes its tests on GitHub's Linux computers. **Not yet run on a home computer with Wi-Fi** |
@@ -149,7 +170,10 @@ dashboard/                  the live dashboard
   dashboard.html            the page, in English, Arabic and Swedish
   demo.py                   made-up data for --demo and the screenshots
   scan.swift                lists nearby networks on macOS
-downloads/                  makes the download packages: python3 downloads/build.py
+mac/                        makes the Mac app: sh mac/build.sh
+windows/                    makes the Windows setup programs: sh windows/build.sh
+linux/                      makes the Ubuntu and Debian packages: python3 linux/build.py
+downloads/                  makes the zip files: python3 downloads/build.py
 web/                        the web check (plain files, wording in text-en.js, text-ar.js, text-sv.js)
 tests/                      automatic checks
 docs/                       product page and screenshots (made-up data only)
