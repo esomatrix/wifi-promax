@@ -27,3 +27,5 @@ jobs:
         run: python tests/smoke.py
       - name: Build the downloads and start the one for this system
         run: python tests/test_downloads.py
+      - name: The app list sees a download of known speed
+        run: python tests/check_apps.py
