@@ -15,5 +15,5 @@ You need Python 3. It is usually there already. If not: sudo apt install python3
 Svenska
 1. Öppna en terminal i den här mappen.
 2. Skriv: sh start-wifi-promax.sh
-3. Panelen öppnas i webbläsaren. Tryck Ctrl+C i terminalen för att avsluta.
-Du behöver Python 3. Det finns oftast redan. Om inte: sudo apt install python3
+3. Wifi ProMax öppnas i din webbläsare. När du vill avsluta trycker du på Ctrl+C i terminalen.
+Du behöver Python 3, som oftast redan är installerat. Annars skriver du: sudo apt install python3

@@ -12,5 +12,5 @@ English
 
 Svenska
 1. Dubbelklicka på "Start Wifi ProMax.command".
-2. Om datorn stoppar filen, tryck Klar. Öppna Systeminställningar, sedan Integritet och säkerhet, rulla ned och tryck Öppna ändå. Det görs bara en gång. Datorn frågar eftersom filen kommer från internet och inte från ett företag som Apple har kontrollerat.
-3. Panelen öppnas i webbläsaren. Stäng Terminal-fönstret för att avsluta.
+2. Om Macen stoppar filen klickar du på Klar. Öppna Systeminställningar, klicka på Integritet och säkerhet, rulla nedåt och klicka på Öppna ändå. Det behöver du bara göra en gång. Macen frågar eftersom filen är hämtad från internet och inte kommer från ett företag som Apple har kontrollerat.
+3. Wifi ProMax öppnas i din webbläsare. När du vill avsluta stänger du Terminal-fönstret.

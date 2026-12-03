@@ -15,8 +15,8 @@ English
 5. لوحة القياس تفتح في المتصفح، وللإيقاف اقفل النافذة السوداء
 
 Svenska
-1. Högerklicka på zip-filen och välj Extrahera alla. Starta den inte inifrån zip-filen.
+1. Högerklicka på zip-filen och välj Extrahera alla. Starta inte programmet inifrån zip-filen.
 2. Dubbelklicka på "Start Wifi ProMax.bat".
-3. Om Windows visar en blå varning, tryck Mer information och sedan Kör ändå. Windows frågar eftersom filen kommer från internet och saknar signatur från ett företag.
-4. Om den frågar om Python ska installeras, tryck Y. Python är gratis och behövs bara en gång.
-5. Panelen öppnas i webbläsaren. Stäng det svarta fönstret för att avsluta.
+3. Om en blå varning dyker upp klickar du på Mer information och sedan på Kör ändå. Windows frågar eftersom filen är hämtad från internet och inte är signerad av ett företag.
+4. Om du får frågan om Python ska installeras trycker du på Y. Python är gratis och behöver bara installeras en gång.
+5. Wifi ProMax öppnas i din webbläsare. När du vill avsluta stänger du det svarta fönstret.
