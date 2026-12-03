@@ -42,10 +42,14 @@ def main():
             raise SystemExit("the dashboard did not start")
 
         live = None
-        for _ in range(12):
+        began = time.time()
+        give_up = began + 120          # a network that ignores pings makes every reading slow
+        while time.time() < give_up:
             status, body = get("/api/live")
             assert status == 200, status
             live = json.loads(body)
+            if len(live["series"]) >= 5 and time.time() - began >= 12:
+                break
             time.sleep(1)
 
         for key in ("platform", "status", "advice", "series", "signal", "speed", "airdrop", "networks", "devices", "week"):
