@@ -29,20 +29,27 @@ It also draws **where the delay happens**: your computer, your router and the in
 
 **Languages:** press **English**, **العربية** or **Svenska** at the top. Arabic also switches the page to right-to-left layout.
 
-### Start it
+### Download it
 
-| System | Do this |
-|---|---|
-| macOS | Open Terminal, type `sh ` (with the space), drag `start-dashboard.sh` onto the window, press Return |
-| Windows | Double-click `start-dashboard.bat` |
-| Linux | Run `sh start-dashboard.sh` |
+No account is needed. Pick your system:
 
-Your browser opens `http://127.0.0.1:8765`. Close the small window that appeared to stop it. To let it remember your week, leave that window open.
+| System | Download | Then |
+|---|---|---|
+| macOS | [wifi-promax-mac.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-mac.zip) | Open the folder and double-click **Start Wifi ProMax.command** |
+| Windows | [wifi-promax-windows.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-windows.zip) | Right-click the zip, choose **Extract All**, then double-click **Start Wifi ProMax.bat** |
+| Linux | [wifi-promax-linux.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-linux.zip) | In a terminal in that folder, run `sh start-wifi-promax.sh` |
 
-You need Python 3:
+**The first time, your computer asks if you trust the file.** It comes from the internet and has no company signature.
 
-- **macOS:** it comes with Apple's command line tools. If it is missing, run `xcode-select --install`.
-- **Windows:** run `winget install Python.Python.3.12`.
+- **macOS:** press **Done**, then open **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway**.
+- **Windows:** press **More info**, then **Run anyway**.
+
+Your browser opens `http://127.0.0.1:8765`. To stop it, close the small window that appeared. To let it remember your week, leave that window open.
+
+It needs Python 3, which is free:
+
+- **macOS:** it comes with Apple's command line tools. If they are missing, your Mac offers to install them.
+- **Windows:** if it is missing, the start file offers to install it.
 - **Linux:** it is usually there already. The list of nearby networks needs NetworkManager (`nmcli`).
 
 ### Look before you run it
@@ -89,8 +96,9 @@ It measures twice: next to the router, then where you usually sit. Comparing the
 | Part | Status |
 |---|---|
 | Dashboard on macOS 15 | Tested on a real Mac |
-| Dashboard on Windows | **Not yet run on a real Windows computer.** Its text readers pass tests against sample output |
-| Dashboard on Linux | **Not yet run on a real Linux computer.** Its text readers pass tests against sample output |
+| Dashboard on Windows | Starts and passes its tests on GitHub's Windows computers. **Not yet run on a home computer with Wi-Fi** |
+| Dashboard on Linux | Starts and passes its tests on GitHub's Linux computers. **Not yet run on a home computer with Wi-Fi** |
+| Download packages | Each one is built and started on its own system for every change. The trust warnings and the Python install on Windows are **not yet tried by a person** |
 | Web check | Tested in a desktop browser at phone size. Runs on a public host. **Not yet run on a real phone** |
 | Arabic and Swedish | Checked on screen by the tool that wrote them. **Not yet reviewed by native-speaking editors** |
 
@@ -110,7 +118,11 @@ python3 tests/smoke.py
 node tests/test_web.js
 ```
 
-The last one checks the web page's sums and decisions. The first checks the text readers and decisions. The second starts the real dashboard for a few seconds and checks that it answers. Both run on macOS, Windows and Linux for every change, through GitHub Actions.
+```bash
+python3 tests/test_downloads.py
+```
+
+The first checks the text readers and decisions. The second starts the real dashboard for a few seconds and checks that it answers. The third checks the web page's sums and decisions. The fourth builds the download packages and starts the one for your system. All four run on macOS, Windows and Linux for every change, through GitHub Actions.
 
 ```
 dashboard/                  the live dashboard
@@ -121,6 +133,7 @@ dashboard/                  the live dashboard
   dashboard.html            the page, in English, Arabic and Swedish
   demo.py                   made-up data for --demo and the screenshots
   scan.swift                lists nearby networks on macOS
+downloads/                  makes the download packages: python3 downloads/build.py
 web/                        the web check (plain files, wording in text-en.js, text-ar.js, text-sv.js)
 tests/                      automatic checks
 docs/                       product page and screenshots (made-up data only)
