@@ -11,11 +11,11 @@ See what your Wi-Fi is doing, in plain words, and get told what to do about it. 
 | Part | What it is | Needs |
 |---|---|---|
 | **Speed ProMax** | A page that tells you if the slow part is your Wi-Fi or your provider | Any browser |
-| **Wifi Dashboard ProMax** | A page on your own computer that shows your Wi-Fi second by second | Python 3 |
+| **Wifi ProMax** | A page on your own computer that shows your Wi-Fi second by second | Python 3 |
 
-Neither one uses AI, and neither one changes any setting. A separate project, [ProMax Tuner](https://github.com/esomatrix/wifi-promax-tuner), lets a coding agent change settings for you.
+Neither one uses AI, and neither one changes any setting. A separate project, [Wifi ProMax Tuner](https://github.com/esomatrix/wifi-promax-tuner), lets a coding agent change settings for you.
 
-## Wifi Dashboard ProMax
+## Wifi ProMax, the dashboard
 
 It answers these questions without any jargon:
 
