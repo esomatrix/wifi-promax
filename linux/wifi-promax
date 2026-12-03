@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+
+root=${WIFI_PROMAX_ROOT:-/usr/lib/wifi-promax}
+exec "$root/python/bin/python3" -I -B "$root/launcher.py" "$@"

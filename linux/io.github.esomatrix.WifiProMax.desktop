@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Wifi ProMax
+Comment=See why your Wi-Fi is slow
+Comment[ar]=اعرف سبب بطء الواي فاي
+Comment[sv]=Se varför ditt wifi är långsamt
+Exec=wifi-promax
+Icon=io.github.esomatrix.WifiProMax
+Terminal=false
+Categories=Network;Utility;
+Keywords=Wi-Fi;Network;Speed;
+StartupNotify=false
