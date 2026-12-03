@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+# files the tools write while running
+tweaks-state.json
+tweaks-log.txt
+TUNE-UP-REPORT.md

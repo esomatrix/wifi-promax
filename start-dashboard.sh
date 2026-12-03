@@ -1,0 +1,9 @@
+#!/bin/sh
+# Linux: run this file to open the Wi-Fi dashboard in your browser:   sh start-dashboard.sh
+# Press Ctrl+C in this window to stop the dashboard.
+cd "$(dirname "$0")" || exit 1
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Python 3 is needed. Install it with your package manager, for example:  sudo apt install python3"
+  exit 1
+fi
+exec python3 dashboard/server.py --open
