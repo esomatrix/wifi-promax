@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi status</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #14191D;
+    --panel: #1C2126;
+    --panel-2: #23292D;
+    --hair: #363C41;
+    --border: #656B71;
+    --text: #EAF2F8;
+    --text-2: #B2BABF;
+    --text-3: #8B9297;
+    --accent: #00FCF9;
+    --good: #69FF88;
+    --warn: #FFC247;
+    --bad: #FF6B81;
+    --tone: var(--text-3);
+    --sans: system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, monospace;
+    --label-size: 12px;
+    --label-gap: 0.08em;
+    --label-case: uppercase;
+  }
+  /* Arabic: the system's own Arabic face everywhere (a monospace face has no Arabic letters),
+     no letter spacing (it breaks the joined letters), no capitals, roomier lines. */
+  :root[lang="ar"] {
+    --mono: system-ui, -apple-system, sans-serif;
+    --label-size: 14px;
+    --label-gap: 0;
+    --label-case: none;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    background-image:
+      linear-gradient(rgba(54, 60, 65, 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(54, 60, 65, 0.35) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: start;
+  }
+  :root[lang="ar"] body { line-height: 1.7; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+  h1, h2, p { margin: 0; }
+  .label, h1, h2, .live, th, .pill, .step-num {
+    font-family: var(--mono);
+    font-size: var(--label-size);
+    font-weight: 400;
+    letter-spacing: var(--label-gap);
+    text-transform: var(--label-case);
+    color: var(--text-3);
+  }
+  .label bdi { text-transform: none; letter-spacing: 0; color: var(--text-2); }
+  h1 { color: var(--accent); text-transform: none; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .top-end { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .langs { display: flex; gap: 4px; }
+  .langs button { padding: 4px 12px; font-weight: 400; background: transparent; color: var(--text-2); border: 1px solid var(--hair); }
+  .langs button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .live { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .live.on .dot { background: var(--accent); box-shadow: 0 0 8px rgba(0, 252, 249, 0.8); animation: pulse 1s ease-in-out infinite; }
+
+  .panel {
+    position: relative;
+    background: var(--panel);
+    border: 1px solid var(--hair);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  /* corner brackets */
+  .panel::before, .panel::after {
+    content: ""; position: absolute; width: 12px; height: 12px; border: 1px solid var(--accent); opacity: 0.6; pointer-events: none;
+  }
+  .panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
+  .panel::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
+
+  .tone-good { --tone: var(--good); }
+  .tone-warn { --tone: var(--warn); }
+  .tone-bad { --tone: var(--bad); }
+  .tone-idle { --tone: var(--text-3); }
+  .icon { flex: none; stroke: var(--tone); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* advice */
+  .advice { display: flex; gap: 16px; align-items: flex-start; border-color: var(--tone); }
+  .advice .icon { width: 32px; height: 32px; margin-top: 4px; }
+  .advice-title { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 4px 0 8px; }
+  .facts { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .facts li { background: var(--panel-2); border: 1px solid var(--hair); border-radius: 4px; padding: 8px 12px; font-weight: 600; }
+
+  /* hero */
+  .hero { display: flex; align-items: center; gap: 32px; }
+  .ring { position: relative; width: 160px; height: 160px; flex: none; }
+  .ring svg { width: 160px; height: 160px; display: block; }
+  .ring .spin { transform-origin: 80px 80px; animation: spin 16s linear infinite; }
+  .ring .arc { stroke: var(--tone); transition: stroke-dasharray 0.6s ease; }
+  .ring-num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+  .ring-num strong { font-family: var(--mono); font-size: 24px; font-weight: 600; line-height: 1.4; direction: ltr; }
+  .state { display: flex; align-items: center; gap: 12px; font-size: 48px; font-weight: 600; line-height: 1.1; margin: 4px 0 12px; }
+  :root[lang="ar"] .state { line-height: 1.4; }
+  .state .icon { width: 32px; height: 32px; }
+  .lead { max-width: 56ch; }
+  .sub { font-size: 14px; color: var(--text-2); margin-top: 8px; }
+
+  /* where the delay happens */
+  .hops { display: grid; grid-template-columns: 4fr 5fr 4fr 5fr 4fr; align-items: center; gap: 8px 12px; }
+  .hops .c1 { grid-column: 1; grid-row: 1; } .hops .c2 { grid-column: 2; grid-row: 1; } .hops .c3 { grid-column: 3; grid-row: 1; }
+  .hops .c4 { grid-column: 4; grid-row: 1; } .hops .c5 { grid-column: 5; grid-row: 1; } .hops .branch { grid-column: 3; grid-row: 2; }
+  .node { background: var(--panel-2); border: 1px solid var(--hair); border-radius: 12px; padding: 12px; text-align: center; display: grid; justify-items: center; gap: 4px; min-width: 0; }
+  .node .glyph { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .node-name { font-weight: 600; overflow-wrap: anywhere; }
+  .node-sub { font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; min-height: 24px; }
+  .hop { display: grid; gap: 8px; text-align: center; min-width: 0; }
+  .hop-label { font-size: 14px; }
+  .hop-label strong { color: var(--tone); font-weight: 600; }
+  .track { position: relative; height: 8px; }
+  .track::before { content: ""; position: absolute; inset-inline: 0; top: 3px; border-top: 2px dashed var(--tone); opacity: 0.6; }
+  .track i { position: absolute; top: 0; inset-inline-start: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--tone); animation: travel var(--dur, 3s) linear infinite; }
+  .track i:nth-child(2) { animation-delay: calc(var(--dur, 3s) / -3); }
+  .track i:nth-child(3) { animation-delay: calc(var(--dur, 3s) / -1.5); }
+  .hop.stopped .track i { animation: none; }
+  .hop.stopped .track i:nth-child(2) { inset-inline-start: calc(50% - 4px); }
+  .hop.stopped .track i:nth-child(3) { inset-inline-start: calc(100% - 8px); }
+  .branch { display: grid; justify-items: center; }
+  .branch .stub { width: 2px; height: 16px; background: var(--border); }
+  .branch .node { width: 100%; }
+
+  /* tiles */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tile .value { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 8px 0 4px; display: flex; align-items: center; gap: 12px; }
+  .bars { display: inline-flex; align-items: flex-end; gap: 4px; height: 24px; direction: ltr; }
+  .bars i { width: 4px; border-radius: 4px; background: var(--hair); }
+  .bars i.lit { background: var(--accent); }
+  .bars i:nth-child(1) { height: 8px; } .bars i:nth-child(2) { height: 12px; }
+  .bars i:nth-child(3) { height: 16px; } .bars i:nth-child(4) { height: 24px; }
+
+  button {
+    font: inherit; font-size: 14px; font-weight: 600; color: var(--bg); background: var(--accent);
+    border: 0; border-radius: 4px; padding: 8px 16px; cursor: pointer;
+  }
+  button:hover { filter: brightness(0.9); }
+  button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  button:disabled { background: var(--hair); color: var(--text-3); cursor: default; filter: none; }
+  button.quiet { background: transparent; color: var(--accent); border: 1px solid var(--border); }
+  input[type="text"] {
+    font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 4px; padding: 8px 12px; min-width: 0; flex: 1;
+  }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .row.flush { margin-top: 0; }
+  .note { font-size: 12px; color: var(--text-3); }
+  :root[lang="ar"] .note { font-size: 14px; }
+  .note.gap { margin-top: 12px; }
+
+  /* lists: networks and devices */
+  .nets { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 8px; }
+  .nets li { display: grid; grid-template-columns: 32px 1fr auto; align-items: center; gap: 12px; background: var(--panel-2); border: 1px solid var(--hair); border-radius: 4px; padding: 12px 16px; }
+  .nets li.mine { border-color: var(--accent); }
+  .nets li.fresh { border-color: var(--warn); }
+  .nets .name { font-weight: 600; overflow-wrap: anywhere; }
+  .nets .name .pill { margin-inline-start: 8px; border-color: var(--accent); font-weight: 400; }
+  .nets .name .pill.alert { border-color: var(--warn); color: var(--warn); }
+  .nets .meta { font-size: 14px; color: var(--text-2); }
+  .nets .word { font-family: var(--mono); font-size: var(--label-size); color: var(--text-2); text-transform: var(--label-case); letter-spacing: var(--label-gap); }
+  .nets .glyph { width: 24px; height: 24px; stroke: var(--text-3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .nets li.mine .glyph { stroke: var(--accent); }
+  .nets li.fresh .glyph { stroke: var(--warn); }
+  .edit { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* charts */
+  .hint { font-size: 14px; color: var(--text-2); margin: 4px 0 16px; }
+  .finding { font-weight: 600; margin: 8px 0 16px; }
+  .plot { position: relative; height: 176px; direction: ltr; }
+  .plot svg { display: block; width: 100%; height: 176px; }
+  .plot text { font-family: var(--mono); font-size: 12px; fill: var(--text-3); }
+  .tip {
+    position: absolute; top: 0; pointer-events: none; display: none; white-space: nowrap;
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 4px 8px;
+    font-family: var(--mono); font-size: 12px; color: var(--text);
+  }
+  .key { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); margin-top: 8px; }
+  :root[lang="ar"] .key { font-size: 14px; }
+  .key span { display: inline-flex; align-items: center; gap: 8px; }
+  .key svg { width: 12px; height: 12px; }
+  details { margin-top: 12px; font-size: 14px; color: var(--text-2); }
+  summary { cursor: pointer; width: fit-content; }
+  .scroll { max-height: 192px; overflow: auto; margin-top: 8px; border: 1px solid var(--hair); border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-family: var(--mono); font-size: 12px; }
+  :root[lang="ar"] table { font-size: 14px; }
+  th, td { text-align: start; padding: 4px 12px; border-bottom: 1px solid var(--hair); }
+
+  /* airdrop test */
+  .test-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .pill { border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; color: var(--text); }
+  .verdict { font-size: 16px; font-weight: 600; margin: 16px 0; display: flex; gap: 12px; align-items: flex-start; }
+  .verdict .icon { width: 24px; height: 24px; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .box { background: var(--panel-2); border: 1px solid var(--hair); border-radius: 4px; padding: 16px; }
+  .box.now { border-color: var(--accent); }
+  .box .value { font-size: 24px; font-weight: 600; line-height: 1.4; margin: 8px 0 4px; }
+  .bar { height: 4px; background: var(--hair); border-radius: 4px; overflow: hidden; margin-top: 12px; }
+  .bar i { display: block; height: 4px; width: 0; background: var(--accent); transition: width 0.6s ease; }
+  ol.steps { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+  ol.steps li { display: flex; gap: 12px; align-items: baseline; }
+  .step-num { color: var(--accent); flex: none; }
+  code {
+    font-family: ui-monospace, monospace; font-size: 14px; color: var(--text); background: var(--bg);
+    border: 1px solid var(--hair); border-radius: 4px; padding: 4px 8px; user-select: all;
+    direction: ltr; unicode-bidi: isolate;
+  }
+  .cmd { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  [hidden] { display: none !important; }
+
+  @keyframes travel { from { inset-inline-start: 0; } to { inset-inline-start: calc(100% - 8px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { opacity: 0.4; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ring .spin, .live.on .dot, .track i { animation: none; }
+    .track i:nth-child(2) { inset-inline-start: calc(50% - 4px); }
+    .track i:nth-child(3) { inset-inline-start: calc(100% - 8px); }
+  }
+  @media (max-width: 640px) {
+    .tiles, .compare, .hops { grid-template-columns: 1fr; }
+    .hops > * { grid-column: 1 !important; grid-row: auto !important; }
+    .hero { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .state { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <h1>Wifi Dashboard ProMax</h1>
+    <div class="top-end">
+      <div class="langs" id="langs" role="group">
+        <button type="button" data-lang="en" lang="en">English</button>
+        <button type="button" data-lang="ar" lang="ar">العربية</button>
+        <button type="button" data-lang="sv" lang="sv">Svenska</button>
+      </div>
+      <p class="live" id="live"><span class="dot"></span><span id="liveText">Connecting</span></p>
+    </div>
+  </header>
+
+  <section class="panel advice tone-idle" id="advice" aria-live="polite">
+    <svg class="icon" id="adviceIcon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+    <div>
+      <p class="label" data-t="adviceLabel">What to do now</p>
+      <p class="advice-title" id="adviceTitle"></p>
+      <p class="lead" id="adviceText"></p>
+      <ul class="facts" id="adviceFacts" hidden></ul>
+    </div>
+  </section>
+
+  <section class="panel hero tone-idle" id="hero" aria-live="polite">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 160 160">
+        <circle class="spin" cx="80" cy="80" r="76" fill="none" stroke="#00FCF9" stroke-width="1" stroke-dasharray="4 12" opacity="0.6"/>
+        <circle cx="80" cy="80" r="60" fill="none" stroke="#363C41" stroke-width="8"/>
+        <circle class="arc" id="arc" cx="80" cy="80" r="60" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="0 377" transform="rotate(-90 80 80)"/>
+      </svg>
+      <div class="ring-num"><strong id="steady">–</strong><span class="label" data-t="steady">steady</span></div>
+    </div>
+    <div>
+      <p class="label" id="heroLabel"></p>
+      <p class="state"><svg class="icon" id="stateIcon" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="stateWord"></span></p>
+      <p class="lead" id="stateLine"></p>
+      <p class="sub" id="stateCount"></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 data-t="hopsTitle">Where the delay happens</h2>
+    <p class="hint" data-t="hopsHint"></p>
+    <div class="hops">
+      <div class="node c1"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><p class="node-name" id="nodeThis"></p><p class="node-sub" id="nodeThisSub"></p></div>
+      <div class="hop c2 tone-idle stopped" id="hopWifi"><p class="hop-label" id="hopWifiLabel"></p><div class="track" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div class="node c3"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.5M12 13V8M8.5 6.5a5 5 0 0 1 7 0"/></svg><p class="node-name" data-t="router"></p><p class="node-sub" id="nodeRouterSub"></p></div>
+      <div class="branch"><span class="stub"></span><div class="node"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11.5 18h1"/></svg><p class="node-sub" id="nodeDevices"></p></div></div>
+      <div class="hop c4 tone-idle stopped" id="hopNet"><p class="hop-label" id="hopNetLabel"></p><div class="track" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div class="node c5"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><p class="node-name" data-t="nodeInternet"></p><p class="node-sub" id="nodeNetSub"></p></div>
+    </div>
+    <p class="note gap" data-t="hopsKey"></p>
+  </section>
+
+  <section class="tiles">
+    <article class="panel tile">
+      <p class="label" data-t="signal">Signal</p>
+      <p class="value"><span id="sigValue">–</span><span class="bars" id="sigBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span></p>
+      <p class="sub" id="sigSub"></p>
+    </article>
+    <article class="panel tile">
+      <p class="label" data-t="speed">Speed</p>
+      <p class="value" id="spdValue">–</p>
+      <p class="sub" id="spdSub"></p>
+      <div class="row"><button id="spdBtn" type="button"></button><span class="note" data-t="speedNote"></span></div>
+    </article>
+    <article class="panel tile">
+      <p class="label" data-t="delay">Typical delay</p>
+      <p class="value" id="dlyValue">–</p>
+      <p class="sub" id="dlySub"></p>
+    </article>
+  </section>
+
+  <section class="panel">
+    <div class="test-head">
+      <h2 data-t="netsTitle">Wi-Fi networks around you</h2>
+      <span class="row flush"><span class="note" data-t="scanNote"></span><button class="quiet" id="scanBtn" type="button"></button></span>
+    </div>
+    <p class="hint" id="netSummary"></p>
+    <ul class="nets" id="nets"></ul>
+    <details id="moreNets" hidden>
+      <summary id="moreNetsSummary"></summary>
+      <ul class="nets" id="netsRest"></ul>
+    </details>
+  </section>
+
+  <section class="panel">
+    <div class="test-head">
+      <h2 data-t="devTitle">Devices on your Wi-Fi</h2>
+      <span class="row flush"><span class="note" data-t="devNote"></span><button class="quiet" id="devBtn" type="button"></button></span>
+    </div>
+    <p class="hint" id="devSummary"></p>
+    <ul class="nets" id="devs"></ul>
+    <details id="moreDevs" hidden>
+      <summary id="moreDevsSummary"></summary>
+      <ul class="nets" id="devsRest"></ul>
+    </details>
+    <p class="note gap" data-t="devFoot"></p>
+  </section>
+
+  <section class="panel">
+    <h2 data-t="chartTitle">Delay to your router, last 60 seconds</h2>
+    <p class="hint" data-t="chartHint"></p>
+    <div class="plot" id="plot" role="img" data-t-aria="chartTitle">
+      <svg id="chart"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <div class="key">
+      <span><svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="#00A6A4" stroke-width="2" stroke-linecap="round"/></svg><span data-t="keyRouter"></span></span>
+      <span><svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="#C058F4" stroke-width="2" stroke-linecap="round"/></svg><span data-t="keyInternet"></span></span>
+      <span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="#FFC247"/></svg><span data-t="keyHiccup"></span></span>
+      <span><svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="#FF6B81" stroke-width="2" stroke-linecap="round"/></svg><span data-t="keyLost"></span></span>
+    </div>
+    <details id="numbers">
+      <summary data-t="showNumbers"></summary>
+      <div class="scroll"><table><thead><tr><th data-t="thAgo"></th><th data-t="lineRouter"></th><th data-t="lineInternet"></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </details>
+  </section>
+
+  <section class="panel">
+    <h2 data-t="weekTitle">Your week</h2>
+    <p class="finding" id="weekFinding"></p>
+    <p class="hint" data-t="weekHint"></p>
+    <div class="plot" id="weekPlot" role="img" data-t-aria="weekHint">
+      <svg id="weekChart"></svg>
+      <div class="tip" id="weekTip"></div>
+    </div>
+    <div class="key">
+      <span><svg viewBox="0 0 12 12"><rect x="1" y="1" width="10" height="10" rx="2" fill="#FFC247"/></svg><span data-t="keyRough"></span></span>
+      <span><svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="#656B71" stroke-width="2" stroke-linecap="round"/></svg><span data-t="keyNoData"></span></span>
+    </div>
+    <details id="weekNumbers">
+      <summary data-t="showNumbers"></summary>
+      <div class="scroll"><table><thead><tr><th data-t="thHour"></th><th data-t="thStalls"></th></tr></thead><tbody id="weekRows"></tbody></table></div>
+    </details>
+    <p class="note gap" id="weekNote"></p>
+  </section>
+
+  <section class="panel tone-idle" id="test">
+    <div class="test-head">
+      <h2 data-t="airTitle">Test: is AirDrop causing the hiccups?</h2>
+      <span class="pill" id="airPill"></span>
+    </div>
+    <p class="verdict"><svg class="icon" id="verdictIcon" viewBox="0 0 24 24" aria-hidden="true"></svg><span id="verdictText"></span></p>
+    <div class="compare">
+      <div class="box" id="boxOn">
+        <p class="label" data-t="withOn"></p>
+        <p class="value" id="onValue">–</p>
+        <p class="sub" id="onSub"></p>
+        <div class="bar"><i id="onBar"></i></div>
+      </div>
+      <div class="box" id="boxOff">
+        <p class="label" data-t="withOff"></p>
+        <p class="value" id="offValue">–</p>
+        <p class="sub" id="offSub"></p>
+        <div class="bar"><i id="offBar"></i></div>
+      </div>
+    </div>
+    <ol class="steps" id="stepsOff">
+      <li><span class="step-num">1</span><span data-t="step1"></span></li>
+      <li><span class="step-num">2</span><span><span data-t="step2"></span><br><span class="cmd"><code id="cmdDown">sudo ifconfig awdl0 down</code><button class="quiet" type="button" data-copy="cmdDown"></button></span></span></li>
+      <li><span class="step-num">3</span><span data-t="step3"></span></li>
+    </ol>
+    <div id="stepsOn" hidden>
+      <p class="sub" data-t="backOn"></p>
+      <span class="cmd"><code id="cmdUp">sudo ifconfig awdl0 up</code><button class="quiet" type="button" data-copy="cmdUp"></button></span>
+    </div>
+  </section>
+
+  <p class="note" data-t="footer"></p>
+
+</main>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var NS = 'http://www.w3.org/2000/svg';
+  var C = { hair: '#363C41', border: '#656B71', s1: '#00A6A4', s2: '#C058F4', accent: '#00FCF9', warn: '#FFC247', bad: '#FF6B81', panel: '#1C2126', text3: '#8B9297' };
+  var ICONS = {
+    good: '<circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/>',
+    warn: '<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+    bad: '<circle cx="12" cy="12" r="10"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    idle: '<circle cx="12" cy="12" r="10"/><path d="M7 12h.5M12 12h.5M17 12h.5"/>'
+  };
+  var GLYPHS = {
+    'this': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+    router: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.5M12 13V8M8.5 6.5a5 5 0 0 1 7 0"/>',
+    device: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11.5 18h1"/>'
+  };
+  var TONES = { starting: 'idle', smooth: 'good', hiccup: 'warn', rough: 'bad', offline: 'bad', no_internet: 'bad', paused: 'idle' };
+
+  /* ---------- language ---------- */
+  var RLM = '‏';                       // keeps a full stop on the correct side after a number in Arabic
+  var lang = 'en';
+  function L(s) { return lang === 'ar' ? '⁦' + s + '⁩' : String(s); }      // a left-to-right piece inside Arabic
+  function N(s) { return lang === 'ar' ? '⁨' + s + '⁩' : String(s); }      // a name in either script
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function hh(h) { return ('0' + ((h % 24 + 24) % 24)).slice(-2) + ':00'; }
+  function minus(n) { return String(n).replace('-', '−'); }
+
+  var EN = {
+    title: 'Wi-Fi status', live: 'Live', demo: 'Demo data', paused: 'Paused', connecting: 'Connecting',
+    adviceLabel: 'What to do now', rightNow: 'Right now', steady: 'steady',
+    rightNowOn: 'Right now on ',
+    w_starting: 'Starting', w_smooth: 'Smooth', w_hiccup: 'Hiccuping', w_rough: 'Rough', w_offline: 'Offline', w_no_internet: 'No internet', w_paused: 'Paused',
+    l_starting: 'Taking the first readings. About 5 seconds.',
+    l_smooth: 'Your Wi-Fi is answering quickly and steadily.',
+    l_hiccup: 'Your Wi-Fi is fast, but it stalls for a split second now and then. You would notice it in video calls and games, not in browsing.',
+    l_rough: 'Your Wi-Fi keeps stalling. Calls and video will stutter.',
+    l_offline: 'This computer is not connected to a router. Check that Wi-Fi is on.',
+    l_no_internet: 'Wi-Fi works, but the internet behind the router is not answering.',
+    l_paused: 'The measuring service stopped. Start the dashboard again to continue.',
+    count: function (v) {
+      return v.n === 0 ? 'No hiccups in the last ' + v.s + ' seconds.'
+        : plural(v.n, 'hiccup') + ' in the last ' + v.s + ' seconds' + (v.lost ? ', ' + v.lost + ' with no answer at all.' : '.');
+    },
+    signal: 'Signal', sig_strong: 'Strong', sig_good: 'Good', sig_weak: 'Weak', sig_poor: 'Poor',
+    sigDbm: function (v) { return minus(v.v) + ' dBm' + (v.band ? ' on ' + v.band : '') + '. Closer to 0 is stronger.'; },
+    sigPct: function (v) { return v.v + '%' + (v.band ? ' on ' + v.band : '') + '. Closer to 100 is stronger.'; },
+    sigReading: 'Reading the signal.', sigOff: 'Wi-Fi is not connected.',
+    speed: 'Speed', testSpeed: 'Test speed', testing: 'Testing', speedNote: 'Uses about 10 MB. Takes 20 seconds.',
+    speedRunning: 'About 20 seconds. The chart may jump while it runs.',
+    mbps: function (v) { return v.v + ' Mbps'; },
+    use4k: 'Enough for 4K video.', useHd: 'Enough for HD video and calls.', useSlow: 'Slow for video.',
+    speedSub: function (v) { return v.use + ' Upload ' + v.up + ' Mbps. Tested ' + v.time + '.'; },
+    notTested: 'Not tested yet.', speedFailed: 'The test failed. Try again.',
+    delay: 'Typical delay', ms: function (v) { return v.v + ' ms'; },
+    quick: 'Quick.', bitSlow: 'A little slow.', slow: 'Slow.',
+    delaySub: function (v) { return v.q + ' How long the router takes to answer. Under 30 is great.' + (v.net != null ? ' Internet: ' + v.net + ' ms.' : ''); },
+    waiting: 'Waiting for readings.',
+    netsTitle: 'Wi-Fi networks around you', scanNote: 'Takes 5 seconds. Causes one hiccup.', scanAgain: 'Scan again', scanning: 'Scanning',
+    scanningLong: 'Scanning. About 5 seconds.', notScanned: 'Not scanned yet.',
+    scanFailed: 'The scan did not work. Press Scan again to retry.',
+    scanFailed_windows: 'Windows did not allow a scan. Turn on Location services in Settings, then press Scan again.',
+    scanFailed_linux: 'The scan needs NetworkManager (the nmcli tool). Without it this list stays empty.',
+    netSummary: function (v) {
+      return (v.mine ? '' : 'Could not tell which network is yours. ') +
+        (v.others === 0 ? 'No other networks in range.' : plural(v.others, 'other network') + ' in range.') + ' ' +
+        (v.sharing === 0 ? 'None of them share your channel, which is good.' : v.sharing + ' of them share' + (v.sharing === 1 ? 's' : '') + ' your channel and can slow you down a little.') +
+        ' Scanned ' + v.time + '.';
+    },
+    yours: 'Yours', hiddenNet: 'Hidden network (no name)',
+    netMeta: function (v) { return v.bands.join(' and ') + (v.channels.length ? ', channel ' + v.channels.join(', ') : '') + (v.shares ? '. Shares your channel.' : ''); },
+    showMore: function (v) { return 'Show ' + v.n + ' more'; },
+    devTitle: 'Devices on your Wi-Fi', devNote: 'Takes 5 seconds.', findAgain: 'Find again', looking: 'Looking',
+    lookingLong: 'Looking for devices. About 5 seconds.', notChecked: 'Not checked yet.',
+    devFailed: 'Could not look for devices. Press Find again to retry.',
+    devSummary: function (v) {
+      var s = v.others === 0 ? 'No other devices answered.' : plural(v.others, 'other device') + ' besides this computer and the router.';
+      if (v.fresh) s += ' ' + v.fresh + ' new since your first look.';
+      else if (v.unnamed) s += ' ' + v.unnamed + ' not named yet.';
+      else if (v.others) s += ' You have named all of them.';
+      return s + ' Checked ' + v.time + '.';
+    },
+    devFoot: 'Shows devices that answered in the last few minutes. A sleeping phone can be missing. A phone that changes its hidden identity shows up as new again.',
+    this_mac: 'This Mac', this_pc: 'This computer', router: 'Router', yourRouter: 'Your router',
+    unnamedPhone: 'Unnamed phone, tablet or laptop', unnamedDev: 'Unnamed device', newDevice: 'New device',
+    nameIt: 'Name it', rename: 'Rename', save: 'Save', cancel: 'Cancel', nameHint: "For example: Mum's phone",
+    devMeta: function (v) {
+      return 'Address ' + v.ip + (v.auto ? '. Calls itself ' + v.auto : '') + (v.hides ? '. Hides its identity, which is normal for phones.' : '');
+    },
+    chartTitle: 'Delay in the last 60 seconds',
+    chartHint: 'Low and flat is good. If only the internet line jumps, your provider is the slow part. If both jump, it is your Wi-Fi.',
+    keyHiccup: 'Hiccup (slow answer from the router)', keyLost: 'No answer', showNumbers: 'Show the numbers', thAgo: 'Seconds ago',
+    axisAgo: function (v) { return v.n + ' s ago'; }, axisMid: function (v) { return v.n + ' s'; }, axisNow: 'now',
+    reading: function (v) { return v.ms == null ? 'no answer' : v.ms + ' ms' + (v.hic ? ' (hiccup)' : ''); },
+    tip: function (v) { return v.ago + ' s ago: router ' + v.reading + ', internet ' + v.internet; },
+    weekTitle: 'Your week', weekHint: 'A typical day on this network, hour by hour. Taller bars mean more stalls.',
+    weekLearning: function (v) { return 'Still learning. ' + plural(v.h, 'hour') + ' remembered so far. Leave the dashboard running and look again tomorrow.'; },
+    weekBad: function (v) { return 'It is usually roughest between ' + hh(v.start) + ' and ' + hh(v.end) + '. Based on ' + plural(v.days, 'day') + '.'; },
+    weekSteady: function (v) { return 'No bad time of day found. Based on ' + plural(v.h, 'hour') + ' over ' + plural(v.days, 'day') + '.'; },
+    weekNoteOn: 'It remembers only while the dashboard program is running. With this page closed, it checks once a minute.',
+    weekNoteOff: 'Background checks are off, so it remembers only while this page is open.',
+    keyRough: 'Rough hour', keyNoData: 'No readings', thHour: 'Hour', thStalls: 'Stalled checks out of 100',
+    weekReading: function (v) { return v.share == null ? 'no readings' : v.pct + ' of every 100 checks stalled'; },
+    weekTip: function (v) { return hh(v.hour) + ' to ' + hh(v.hour + 1) + ': ' + v.reading; },
+    airTitle: 'Test: is AirDrop causing the hiccups?',
+    airPill: function (v) { return 'AirDrop radio: ' + (v.state === 'on' ? 'on' : v.state === 'off' ? 'off' : 'cannot tell'); },
+    withOn: 'With AirDrop on', withOff: 'With AirDrop off', notMeasured: 'Not measured yet.',
+    perMin: function (v) { return v.v + ' per minute'; },
+    span: function (v) { return v.s < 60 ? v.s + ' s' : Math.floor(v.s / 60) + ' min ' + (v.s % 60) + ' s'; },
+    boxSub: function (v) { return plural(v.h, 'hiccup') + ' in ' + v.span + (v.now ? '. Measuring now.' : '.'); },
+    v_cause: function (v) { return 'Answer: AirDrop is the cause. Hiccups dropped from ' + v.on + ' to ' + v.off + ' per minute with it off.'; },
+    v_not_cause: function (v) { return 'Answer: AirDrop is not the cause. Hiccups stayed about the same (' + v.on + ' with it on, ' + v.off + ' with it off). You can turn it back on.'; },
+    v_unclear: function (v) { return 'Not clear yet (' + v.on + ' with it on, ' + v.off + ' with it off). Keep this page open a few more minutes.'; },
+    v_calm: 'Almost no hiccups with AirDrop on, so there is nothing to test right now.',
+    v_step1: function (v) { return 'Step 1 of 2: measuring with AirDrop on. ' + v.left + ' seconds to go. Nothing to do yet.'; },
+    v_step1done: 'Step 1 of 2 done. Now turn AirDrop off: follow the 3 steps below.',
+    v_backon: function (v) { return 'AirDrop switched itself back on. Turn it off again to finish (' + v.left + ' seconds still needed).'; },
+    v_step2: function (v) { return 'Step 2 of 2: measuring with AirDrop off. ' + v.left + ' seconds to go. Just wait.'; },
+    v_offdone: function (v) { return 'AirDrop-off reading done. Turn AirDrop back on to finish (' + v.left + ' seconds still needed with it on).'; },
+    v_unknown: 'This Mac does not report its AirDrop radio, so this test is not available.',
+    step1: 'Open the Terminal app.', step2: 'Paste this and press Return.',
+    step3: 'Type your Mac password and press Return. Nothing shows while you type. Then watch this card for 2 minutes.',
+    backOn: 'To turn AirDrop back on: restart the Mac, or paste this in Terminal.',
+    copy: 'Copy', copied: 'Copied',
+    footer: 'Wifi Dashboard ProMax',
+    hopsTitle: 'Where the delay happens', hopsHint: 'Each dot is a message on its way out. Dots move slower where the delay is longer.',
+    hopsKey: 'Green is healthy, amber is slow, red is very slow.',
+    hopWifi: 'Wi-Fi', hopInternet: 'Internet', nodeInternet: 'Internet', hopNoAnswer: 'no answer',
+    tone_good: 'healthy', tone_warn: 'slow', tone_bad: 'very slow', tone_idle: '',
+    subSignal: function (v) { return 'Signal: ' + v.word; },
+    subSpeed: function (v) { return 'Download ' + v.v + ' Mbps'; },
+    subDevices: function (v) { return plural(v.n, 'other device') + (v.fresh ? ', ' + v.fresh + ' new' : ''); },
+    keyRouter: 'To your router', keyInternet: 'To the internet', lineRouter: 'Router', lineInternet: 'Internet', langGroup: 'Language',
+    a_starting_t: 'Getting ready', a_starting: 'Taking the first readings. Advice appears in a few seconds.',
+    a_paused_t: 'Start the dashboard again', a_paused: 'The measuring service stopped, so there is nothing to go on.',
+    a_offline_t: 'Reconnect to your Wi-Fi', a_offline: 'This computer is not connected to a router. Turn Wi-Fi on and choose your network.',
+    a_no_internet_t: 'Restart your router',
+    a_no_internet: 'Your Wi-Fi works, but the internet behind it is not answering. Unplug the router, wait 30 seconds, and plug it back in. If it is still down after 5 minutes, call your internet provider.',
+    a_weak_signal_t: 'Move closer to the router',
+    a_weak_signal: 'The signal is weak, and that is what causes the stalls. Move closer, or put the router higher up and away from walls.',
+    a_airdrop_t: 'Turn AirDrop off when you need a steady connection',
+    a_airdrop: 'The test at the bottom of this page found that AirDrop causes most of the stalls on this Mac.',
+    a_crowded_t: 'Restart your router',
+    a_crowded: "A neighbour's network is on the same channel as yours, which can cause these stalls. Restarting the router often lets it pick a quieter channel.",
+    a_stalls_t: 'Restart your router',
+    a_stalls: function (v) { return 'Your Wi-Fi stalls for a split second now and then. A restart often clears it.' + (v.platform === 'mac' ? ' If it comes back, run the AirDrop test at the bottom of this page.' : ''); },
+    a_provider_slow_t: 'Call your internet provider',
+    a_provider_slow: 'Your Wi-Fi is fine. The slow part is your internet provider. Read them these numbers:',
+    f_gw: function (v) { return 'Router answers in ' + v.v + ' ms'; },
+    f_net: function (v) { return 'Internet answers in ' + v.v + ' ms'; },
+    f_down: function (v) { return 'Download speed: ' + v.v + ' Mbps'; },
+    a_new_device_t: 'Check the new device',
+    a_new_device: function (v) { return plural(v.count, 'device') + ' joined that ' + (v.count === 1 ? 'was' : 'were') + ' not here at your first look. Find ' + (v.count === 1 ? 'it' : 'them') + ' in the devices list and name the ones you know. If you do not know one, change your Wi-Fi password on the router.'; },
+    a_bad_hours_t: 'Nothing to do right now',
+    a_bad_hours: function (v) { return 'Your Wi-Fi is fine at the moment. It is usually roughest between ' + hh(v.start) + ' and ' + hh(v.end) + '.'; },
+    a_all_good_t: 'Nothing to do', a_all_good: 'Your Wi-Fi and your internet are both working well.'
+  };
+
+  var AR = {
+    title: 'حالة الواي فاي', live: '⁦Live⁩', demo: 'بيانات ⁦Demo⁩', paused: 'متوقف', connecting: 'جاري الاتصال',
+    adviceLabel: 'المطلوب منك', rightNow: 'الآن', steady: 'ثبات',
+    rightNowOn: 'الآن على ',
+    w_starting: 'لحظة', w_smooth: 'تمام', w_hiccup: 'يقطّع', w_rough: 'سيئ', w_offline: '⁦Offline⁩', w_no_internet: 'بدون إنترنت', w_paused: 'متوقف',
+    l_starting: 'نأخذ أول القراءات. حوالي ⁦5⁩ ثواني.',
+    l_smooth: 'الواي فاي شغال بسرعة وثبات.',
+    l_hiccup: 'الواي فاي سريع، لكنه يوقف جزء من الثانية كل فترة. تلاحظها في مكالمات الفيديو والألعاب، وليس في التصفح.',
+    l_rough: 'الواي فاي يوقف كثير. المكالمات والفيديو ممكن تقطّع.',
+    l_offline: 'الكمبيوتر غير متصل بالراوتر. تأكد أن الواي فاي شغال.',
+    l_no_internet: 'الواي فاي شغال، لكن الإنترنت نفسه لا يرد.',
+    l_paused: 'القياس توقف. شغّل الـ ⁦Dashboard⁩ مرة ثانية.',
+    count: function (v) {
+      return v.n === 0 ? 'بدون أي تقطيع في آخر ' + L(v.s) + ' ثانية.'
+        : 'التقطيع في آخر ' + L(v.s) + ' ثانية: ' + L(v.n) + (v.lost ? '، منها بدون رد: ' + L(v.lost) : '');
+    },
+    signal: 'الإشارة', sig_strong: 'قوية', sig_good: 'جيدة', sig_weak: 'ضعيفة', sig_poor: 'ضعيفة جداً',
+    sigDbm: function (v) { return L(minus(v.v) + ' dBm') + (v.band ? ' على ' + L(v.band) : '') + '. كل ما اقترب الرقم من ' + L(0) + ' كانت أقوى.'; },
+    sigPct: function (v) { return L(v.v + '%') + (v.band ? ' على ' + L(v.band) : '') + '. كل ما اقترب الرقم من ' + L(100) + ' كانت أقوى.'; },
+    sigReading: 'نقرأ الإشارة.', sigOff: 'الواي فاي غير متصل.',
+    speed: 'السرعة', testSpeed: '⁦Speed Test⁩', testing: 'جاري الاختبار',
+    speedNote: 'يستهلك حوالي ⁦10 MB⁩ ويأخذ ⁦20⁩ ثانية.',
+    speedRunning: 'حوالي ⁦20⁩ ثانية. ممكن الرسم يقفز وقت الاختبار.',
+    mbps: function (v) { return L(v.v + ' Mbps'); },
+    use4k: 'تكفي فيديو ⁦4K⁩.‏', useHd: 'تكفي فيديو ⁦HD⁩ والمكالمات.', useSlow: 'بطيئة للفيديو.',
+    speedSub: function (v) { return v.use + ' الـ ' + L('Upload ' + v.up + ' Mbps') + '. آخر اختبار ' + L(v.time) + '.' + RLM; },
+    notTested: 'لسه ما اختبرت.', speedFailed: 'الاختبار ما اكتمل. جرّب مرة ثانية.',
+    delay: 'التأخير المعتاد', ms: function (v) { return L(v.v + ' ms'); },
+    quick: 'سريع.', bitSlow: 'بطيء شوية.', slow: 'بطيء.',
+    delaySub: function (v) { return v.q + ' هذا وقت رد الراوتر. أقل من ' + L(30) + ' ممتاز.' + (v.net != null ? ' الإنترنت: ' + L(v.net + ' ms') + '.' + RLM : ''); },
+    waiting: 'ننتظر القراءات.',
+    netsTitle: 'شبكات الواي فاي حولك', scanNote: 'يأخذ ⁦5⁩ ثواني ويسبب تقطيعة واحدة.', scanAgain: 'اعمل ⁦Scan⁩', scanning: 'جاري الـ ⁦Scan⁩',
+    scanningLong: 'جاري الـ ⁦Scan⁩.‏ حوالي ⁦5⁩ ثواني.', notScanned: 'لسه ما عملنا ⁦Scan⁩.‏',
+    scanFailed: 'الـ ⁦Scan⁩ ما اشتغل. جرّب مرة ثانية.',
+    scanFailed_windows: 'الـ ⁦Windows⁩ رفض الـ ⁦Scan⁩.‏ شغّل ⁦Location services⁩ من الـ ⁦Settings⁩ وجرّب مرة ثانية.',
+    scanFailed_linux: 'الـ ⁦Scan⁩ يحتاج ⁦NetworkManager⁩ (أداة ⁦nmcli⁩). بدونها القائمة تبقى فاضية.',
+    netSummary: function (v) {
+      return (v.mine ? '' : 'ما قدرنا نعرف أي شبكة لك. ') +
+        (v.others === 0 ? 'ما في شبكات ثانية حولك.' : 'شبكات ثانية حولك: ' + L(v.others) + '.' + RLM) + ' ' +
+        (v.sharing === 0 ? 'ولا واحدة على نفس الـ ' + L('channel') + '، وهذا ممتاز.' : 'على نفس الـ ' + L('channel') + ' وممكن تبطّئك شوية: ' + L(v.sharing) + '.' + RLM) +
+        ' آخر ' + L('Scan') + ' ' + L(v.time) + '.' + RLM;
+    },
+    yours: 'شبكتك', hiddenNet: 'شبكة مخفية (بدون اسم)',
+    netMeta: function (v) { return v.bands.map(L).join(' و') + (v.channels.length ? '، ' + L('channel ' + v.channels.join(', ')) : '') + (v.shares ? '. على نفس الـ ' + L('channel') + ' معك.' : ''); },
+    showMore: function (v) { return 'عرض ' + L(v.n) + ' زيادة'; },
+    devTitle: 'الأجهزة على شبكتك', devNote: 'يأخذ ⁦5⁩ ثواني.', findAgain: 'ابحث مرة ثانية', looking: 'جاري البحث',
+    lookingLong: 'نبحث عن الأجهزة. حوالي ⁦5⁩ ثواني.', notChecked: 'لسه ما بحثنا.',
+    devFailed: 'البحث ما اكتمل. جرّب مرة ثانية.',
+    devSummary: function (v) {
+      var s = v.others === 0 ? 'ما رد أي جهاز ثاني.' : 'أجهزة ثانية غير الكمبيوتر والراوتر: ' + L(v.others) + '.' + RLM;
+      if (v.fresh) s += ' أجهزة جديدة: ' + L(v.fresh) + '.' + RLM;
+      else if (v.unnamed) s += ' أجهزة بدون اسم: ' + L(v.unnamed) + '.' + RLM;
+      else if (v.others) s += ' كلها لها أسماء.';
+      return s + ' آخر بحث ' + L(v.time) + '.' + RLM;
+    },
+    devFoot: 'تظهر هنا الأجهزة اللي ردّت في آخر دقائق. ممكن موبايل نايم ما يظهر. والموبايل اللي يغيّر هويته يظهر كأنه جهاز جديد.',
+    this_mac: 'هذا الـ ⁦Mac⁩', this_pc: 'هذا الكمبيوتر', router: 'الراوتر', yourRouter: 'الراوتر',
+    unnamedPhone: 'موبايل أو تابلت أو لابتوب بدون اسم', unnamedDev: 'جهاز بدون اسم', newDevice: 'جهاز جديد',
+    nameIt: 'أعطه اسم', rename: 'غيّر الاسم', save: 'حفظ', cancel: 'إلغاء', nameHint: 'مثال: موبايل أمي',
+    devMeta: function (v) {
+      return L('IP ' + v.ip) + (v.auto ? '. اسمه الأصلي ' + N(v.auto) : '') + (v.hides ? '. يخفي هويته، وهذا عادي في الموبايلات.' : '');
+    },
+    chartTitle: 'التأخير في آخر ⁦60⁩ ثانية', chartHint: 'المنخفض والثابت ممتاز. لو قفز خط الإنترنت وحده، المشكلة من شركة الإنترنت. ولو قفز الخطين مع بعض، المشكلة من الواي فاي.',
+    keyHiccup: 'تقطيع (الراوتر رد ببطء)', keyLost: 'بدون رد', showNumbers: 'عرض الأرقام', thAgo: 'قبل (ثانية)',
+    axisAgo: function (v) { return 'قبل ' + v.n + ' ث'; }, axisMid: function (v) { return v.n + ' ث'; }, axisNow: 'الآن',
+    reading: function (v) { return v.ms == null ? 'بدون رد' : L(v.ms + ' ms') + (v.hic ? ' (تقطيع)' : ''); },
+    tip: function (v) { return 'قبل ' + L(v.ago) + ' ث: الراوتر ' + v.reading + '، الإنترنت ' + v.internet; },
+    weekTitle: 'أسبوعك', weekHint: 'يوم عادي على شبكتك، ساعة بساعة. العمود الأطول يعني تقطيع أكثر.',
+    weekLearning: function (v) { return 'لسه نتعلّم. الساعات المحفوظة: ' + L(v.h) + '.' + RLM + ' خلّي الـ ' + L('Dashboard') + ' شغال وارجع بكرة.'; },
+    weekBad: function (v) { return 'أسوأ وقت عادةً بين ' + L(hh(v.start)) + ' و' + L(hh(v.end)) + '.' + RLM + ' حسب ' + L(v.days) + ' أيام.'; },
+    weekSteady: function (v) { return 'ما في وقت سيئ في اليوم. حسب ' + L(v.h) + ' ساعة.'; },
+    weekNoteOn: 'يحفظ القراءات فقط والبرنامج شغال. لو قفلت الصفحة، يفحص مرة كل دقيقة.',
+    weekNoteOff: 'الفحص في الخلفية مقفول، فيحفظ القراءات فقط والصفحة مفتوحة.',
+    keyRough: 'ساعة سيئة', keyNoData: 'بدون قراءات', thHour: 'الساعة', thStalls: 'كم فحص قطّع من كل ⁦100⁩',
+    weekReading: function (v) { return v.share == null ? 'بدون قراءات' : 'قطّع ' + L(v.pct) + ' من كل ' + L(100) + ' فحص'; },
+    weekTip: function (v) { return L(hh(v.hour) + ' - ' + hh(v.hour + 1)) + ': ' + v.reading; },
+    airTitle: 'اختبار: هل ⁦AirDrop⁩ سبب التقطيع؟',
+    airPill: function (v) { return L('AirDrop') + ': ' + (v.state === 'on' ? 'شغال' : v.state === 'off' ? 'مقفول' : 'غير معروف'); },
+    withOn: 'و⁦AirDrop⁩ شغال', withOff: 'و⁦AirDrop⁩ مقفول', notMeasured: 'لسه ما قسنا.',
+    perMin: function (v) { return L(v.v) + ' في الدقيقة'; },
+    span: function (v) { return v.s < 60 ? L(v.s) + ' ث' : L(Math.floor(v.s / 60)) + ' د ' + L(v.s % 60) + ' ث'; },
+    boxSub: function (v) { return 'التقطيع: ' + L(v.h) + ' خلال ' + v.span + (v.now ? '. نقيس الآن.' : '.'); },
+    v_cause: function (v) { return 'النتيجة: ' + L('AirDrop') + ' هو السبب. التقطيع نزل من ' + L(v.on) + ' إلى ' + L(v.off) + ' في الدقيقة لما انقفل.'; },
+    v_not_cause: function (v) { return 'النتيجة: ' + L('AirDrop') + ' ليس السبب. التقطيع تقريباً نفسه (' + L(v.on) + ' وهو شغال و' + L(v.off) + ' وهو مقفول). تقدر تشغّله مرة ثانية.'; },
+    v_unclear: function (v) { return 'لسه غير واضح (' + L(v.on) + ' وهو شغال و' + L(v.off) + ' وهو مقفول). خلّي الصفحة مفتوحة كم دقيقة زيادة.'; },
+    v_calm: 'تقريباً ما في تقطيع و⁦AirDrop⁩ شغال، فما في شيء نختبره الآن.',
+    v_step1: function (v) { return 'خطوة ' + L('1/2') + ': نقيس و' + L('AirDrop') + ' شغال. باقي ' + L(v.left) + ' ثانية. ما عليك شيء الآن.'; },
+    v_step1done: 'خطوة ⁦1/2⁩ خلصت. الآن اقفل ⁦AirDrop⁩ بالخطوات الثلاث تحت.',
+    v_backon: function (v) { return L('AirDrop') + ' رجع اشتغل لوحده. اقفله مرة ثانية عشان نكمل (باقي ' + L(v.left) + ' ثانية).'; },
+    v_step2: function (v) { return 'خطوة ' + L('2/2') + ': نقيس و' + L('AirDrop') + ' مقفول. باقي ' + L(v.left) + ' ثانية. انتظر بس.'; },
+    v_offdone: function (v) { return 'خلصنا القياس وهو مقفول. شغّل ' + L('AirDrop') + ' عشان نكمل (باقي ' + L(v.left) + ' ثانية وهو شغال).'; },
+    v_unknown: 'هذا الـ ⁦Mac⁩ لا يعرض حالة ⁦AirDrop⁩، فالاختبار غير متاح.',
+    step1: 'افتح تطبيق ⁦Terminal⁩.‏', step2: 'اعمل ⁦Paste⁩ لهذا السطر واضغط ⁦Return⁩.‏',
+    step3: 'اكتب ⁦password⁩ الـ ⁦Mac⁩ واضغط ⁦Return⁩.‏ ما يظهر شيء وأنت تكتب، وهذا عادي. بعدها انتظر دقيقتين وراقب هذه البطاقة.',
+    backOn: 'عشان ترجّع ⁦AirDrop⁩: اعمل ⁦Restart⁩ للـ ⁦Mac⁩، أو اعمل ⁦Paste⁩ لهذا السطر في ⁦Terminal⁩.‏',
+    copy: '⁦Copy⁩', copied: 'تم النسخ',
+    footer: '⁦Wifi Dashboard ProMax⁩',
+    hopsTitle: 'أين يحصل التأخير', hopsHint: 'كل نقطة رسالة طالعة للإنترنت. النقطة تمشي أبطأ لما التأخير يزيد.',
+    hopsKey: 'الأخضر تمام، الأصفر بطيء، الأحمر بطيء جداً.',
+    hopWifi: 'واي فاي', hopInternet: 'إنترنت', nodeInternet: 'الإنترنت', hopNoAnswer: 'بدون رد',
+    tone_good: 'تمام', tone_warn: 'بطيء', tone_bad: 'بطيء جداً', tone_idle: '',
+    subSignal: function (v) { return 'الإشارة ' + v.word; },
+    subSpeed: function (v) { return L('Download ' + v.v + ' Mbps'); },
+    subDevices: function (v) { return 'أجهزة ثانية: ' + L(v.n) + (v.fresh ? '، جديدة: ' + L(v.fresh) : ''); },
+    keyRouter: 'للراوتر', keyInternet: 'للإنترنت', lineRouter: 'الراوتر', lineInternet: 'الإنترنت', langGroup: 'اللغة',
+    a_starting_t: 'لحظة من فضلك', a_starting: 'نأخذ أول القراءات. النصيحة تظهر بعد ثواني.',
+    a_paused_t: 'شغّل الـ ⁦Dashboard⁩ مرة ثانية', a_paused: 'القياس توقف، فما عندنا أرقام.',
+    a_offline_t: 'ارجع اتصل بالواي فاي', a_offline: 'الكمبيوتر غير متصل بالراوتر. شغّل الواي فاي واختار شبكتك.',
+    a_no_internet_t: 'اعمل ⁦Restart⁩ للراوتر',
+    a_no_internet: 'الواي فاي شغال، لكن الإنترنت نفسه لا يرد. افصل الراوتر من الكهرباء، انتظر ⁦30⁩ ثانية، ورجّعه. لو ما رجع الإنترنت بعد ⁦5⁩ دقائق، كلّم شركة الإنترنت.',
+    a_weak_signal_t: 'اقترب من الراوتر',
+    a_weak_signal: 'الإشارة ضعيفة، وهذا سبب التقطيع. اقترب من الراوتر، أو ضعه في مكان أعلى وبعيد عن الجدران.',
+    a_airdrop_t: 'اقفل ⁦AirDrop⁩ لما تحتاج نت ثابت',
+    a_airdrop: 'الاختبار تحت في الصفحة يقول إن ⁦AirDrop⁩ يسبب أغلب التقطيع على هذا الـ ⁦Mac⁩.‏',
+    a_crowded_t: 'اعمل ⁦Restart⁩ للراوتر',
+    a_crowded: 'شبكة جارك على نفس الـ ⁦channel⁩ معك، وممكن هذا سبب التقطيع. لما تعمل ⁦Restart⁩، الراوتر غالباً يختار ⁦channel⁩ أهدأ.',
+    a_stalls_t: 'اعمل ⁦Restart⁩ للراوتر',
+    a_stalls: function (v) { return 'الواي فاي يوقف جزء من الثانية كل فترة. الـ ' + L('Restart') + ' غالباً يحلها.' + (v.platform === 'mac' ? ' لو رجعت، جرّب اختبار ' + L('AirDrop') + ' تحت في الصفحة.' : ''); },
+    a_provider_slow_t: 'كلّم شركة الإنترنت',
+    a_provider_slow: 'الواي فاي عندك تمام. البطء من شركة الإنترنت. اقرأ لهم هذه الأرقام:',
+    f_gw: function (v) { return 'الراوتر يرد في ' + L(v.v + ' ms'); },
+    f_net: function (v) { return 'الإنترنت يرد في ' + L(v.v + ' ms'); },
+    f_down: function (v) { return 'سرعة الـ ' + L('Download: ' + v.v + ' Mbps'); },
+    a_new_device_t: 'شوف الجهاز الجديد',
+    a_new_device: function (v) { return 'أجهزة جديدة دخلت شبكتك: ' + L(v.count) + '.' + RLM + ' شوفها في قائمة الأجهزة وأعط اسم للي تعرفه. لو في جهاز ما تعرفه، غيّر ' + L('password') + ' الواي فاي من الراوتر.'; },
+    a_bad_hours_t: 'ما عليك شيء الآن',
+    a_bad_hours: function (v) { return 'الواي فاي تمام الآن. أسوأ وقت عادةً بين ' + L(hh(v.start)) + ' و' + L(hh(v.end)) + '.' + RLM; },
+    a_all_good_t: 'ما عليك شيء', a_all_good: 'الواي فاي والإنترنت شغالين تمام.'
+  };
+  var SV = {
+    title: 'Wifi-status', live: 'Live', demo: 'Demodata', paused: 'Pausad', connecting: 'Ansluter',
+    adviceLabel: 'Gör så här nu', rightNow: 'Just nu', steady: 'stabilt',
+    rightNowOn: 'Just nu på ',
+    w_starting: 'Startar', w_smooth: 'Stabilt', w_hiccup: 'Hackar', w_rough: 'Ostabilt', w_offline: 'Offline', w_no_internet: 'Inget internet', w_paused: 'Pausad',
+    l_starting: 'Gör de första mätningarna. Cirka 5 sekunder.',
+    l_smooth: 'Ditt wifi svarar snabbt och jämnt.',
+    l_hiccup: 'Ditt wifi är snabbt, men stannar upp en bråkdels sekund då och då. Det märks i videosamtal och spel, inte när du surfar.',
+    l_rough: 'Ditt wifi stannar upp hela tiden. Samtal och video kommer att hacka.',
+    l_offline: 'Den här datorn är inte ansluten till en router. Kontrollera att wifi är på.',
+    l_no_internet: 'Wifi fungerar, men internet bakom routern svarar inte.',
+    l_paused: 'Mätningen har stannat. Starta panelen igen för att fortsätta.',
+    count: function (v) {
+      return v.n === 0 ? 'Inga hack de senaste ' + v.s + ' sekunderna.'
+        : v.n + ' hack de senaste ' + v.s + ' sekunderna' + (v.lost ? ', varav ' + v.lost + ' helt utan svar.' : '.');
+    },
+    signal: 'Signal', sig_strong: 'Stark', sig_good: 'Bra', sig_weak: 'Svag', sig_poor: 'Mycket svag',
+    sigDbm: function (v) { return minus(v.v) + ' dBm' + (v.band ? ' på ' + v.band : '') + '. Närmare 0 är starkare.'; },
+    sigPct: function (v) { return v.v + ' %' + (v.band ? ' på ' + v.band : '') + '. Närmare 100 är starkare.'; },
+    sigReading: 'Läser av signalen.', sigOff: 'Wifi är inte anslutet.',
+    speed: 'Hastighet', testSpeed: 'Testa hastigheten', testing: 'Testar', speedNote: 'Använder cirka 10 MB. Tar 20 sekunder.',
+    speedRunning: 'Cirka 20 sekunder. Diagrammet kan hoppa under testet.',
+    mbps: function (v) { return v.v + ' Mbit/s'; },
+    use4k: 'Räcker för 4K-video.', useHd: 'Räcker för HD-video och samtal.', useSlow: 'Långsamt för video.',
+    speedSub: function (v) { return v.use + ' Uppladdning ' + v.up + ' Mbit/s. Testat ' + v.time + '.'; },
+    notTested: 'Inte testat än.', speedFailed: 'Testet misslyckades. Försök igen.',
+    delay: 'Normal fördröjning', ms: function (v) { return v.v + ' ms'; },
+    quick: 'Snabbt.', bitSlow: 'Lite långsamt.', slow: 'Långsamt.',
+    delaySub: function (v) { return v.q + ' Så lång tid tar det för routern att svara. Under 30 är utmärkt.' + (v.net != null ? ' Internet: ' + v.net + ' ms.' : ''); },
+    waiting: 'Väntar på mätvärden.',
+    netsTitle: 'Wifi-nätverk omkring dig', scanNote: 'Tar 5 sekunder. Orsakar ett hack.', scanAgain: 'Sök igen', scanning: 'Söker',
+    scanningLong: 'Söker. Cirka 5 sekunder.', notScanned: 'Ingen sökning gjord än.',
+    scanFailed: 'Sökningen fungerade inte. Tryck på Sök igen.',
+    scanFailed_windows: 'Windows tillät inte sökningen. Slå på Platstjänster i Inställningar och tryck sedan på Sök igen.',
+    scanFailed_linux: 'Sökningen kräver NetworkManager (verktyget nmcli). Utan det förblir listan tom.',
+    netSummary: function (v) {
+      return (v.mine ? '' : 'Det gick inte att avgöra vilket nätverk som är ditt. ') +
+        (v.others === 0 ? 'Inga andra nätverk inom räckhåll.' : v.others + (v.others === 1 ? ' annat nätverk' : ' andra nätverk') + ' inom räckhåll.') + ' ' +
+        (v.sharing === 0 ? 'Inget av dem delar din kanal, vilket är bra.' : v.sharing + ' av dem delar din kanal och kan göra ditt wifi lite långsammare.') +
+        ' Sökt ' + v.time + '.';
+    },
+    yours: 'Ditt', hiddenNet: 'Dolt nätverk (utan namn)',
+    netMeta: function (v) { return v.bands.join(' och ') + (v.channels.length ? ', kanal ' + v.channels.join(', ') : '') + (v.shares ? '. Delar din kanal.' : ''); },
+    showMore: function (v) { return 'Visa ' + v.n + ' till'; },
+    devTitle: 'Enheter på ditt wifi', devNote: 'Tar 5 sekunder.', findAgain: 'Leta igen', looking: 'Letar',
+    lookingLong: 'Letar efter enheter. Cirka 5 sekunder.', notChecked: 'Inte kontrollerat än.',
+    devFailed: 'Det gick inte att leta efter enheter. Tryck på Leta igen.',
+    devSummary: function (v) {
+      var s = v.others === 0 ? 'Inga andra enheter svarade.' : v.others + (v.others === 1 ? ' annan enhet' : ' andra enheter') + ' utöver den här datorn och routern.';
+      if (v.fresh) s += ' ' + v.fresh + (v.fresh === 1 ? ' ny' : ' nya') + ' sedan första kontrollen.';
+      else if (v.unnamed) s += ' ' + v.unnamed + ' har inget namn än.';
+      else if (v.others) s += ' Du har gett alla ett namn.';
+      return s + ' Kontrollerat ' + v.time + '.';
+    },
+    devFoot: 'Visar enheter som har svarat de senaste minuterna. En mobil i viloläge kan saknas. En mobil som byter sin dolda identitet visas som ny igen.',
+    this_mac: 'Den här Macen', this_pc: 'Den här datorn', router: 'Router', yourRouter: 'Din router',
+    unnamedPhone: 'Mobil, surfplatta eller bärbar dator utan namn', unnamedDev: 'Enhet utan namn', newDevice: 'Ny enhet',
+    nameIt: 'Ge namn', rename: 'Byt namn', save: 'Spara', cancel: 'Avbryt', nameHint: 'Till exempel: Mammas mobil',
+    devMeta: function (v) {
+      return 'Adress ' + v.ip + (v.auto ? '. Kallar sig ' + v.auto : '') + (v.hides ? '. Döljer sin identitet, vilket är normalt för mobiler.' : '');
+    },
+    chartTitle: 'Fördröjning de senaste 60 sekunderna',
+    chartHint: 'Lågt och jämnt är bra. Om bara internetlinjen hoppar är det leverantören som är långsam. Om båda hoppar är det ditt wifi.',
+    keyHiccup: 'Hack (långsamt svar från routern)', keyLost: 'Inget svar', showNumbers: 'Visa siffrorna', thAgo: 'Sekunder sedan',
+    axisAgo: function (v) { return v.n + ' s sedan'; }, axisMid: function (v) { return v.n + ' s'; }, axisNow: 'nu',
+    reading: function (v) { return v.ms == null ? 'inget svar' : v.ms + ' ms' + (v.hic ? ' (hack)' : ''); },
+    tip: function (v) { return v.ago + ' s sedan: router ' + v.reading + ', internet ' + v.internet; },
+    weekTitle: 'Din vecka', weekHint: 'En vanlig dag på det här nätverket, timme för timme. Högre staplar betyder fler hack.',
+    weekLearning: function (v) { return 'Lär sig fortfarande. ' + v.h + (v.h === 1 ? ' timme' : ' timmar') + ' sparade hittills. Låt panelen vara igång och titta igen i morgon.'; },
+    weekBad: function (v) { return 'Det är oftast sämst mellan ' + hh(v.start) + ' och ' + hh(v.end) + '. Baserat på ' + v.days + (v.days === 1 ? ' dag' : ' dagar') + '.'; },
+    weekSteady: function (v) { return 'Ingen dålig tid på dygnet hittad. Baserat på ' + v.h + (v.h === 1 ? ' timme' : ' timmar') + ' under ' + v.days + (v.days === 1 ? ' dag' : ' dagar') + '.'; },
+    weekNoteOn: 'Panelen minns bara medan programmet är igång. När sidan är stängd kontrollerar den en gång i minuten.',
+    weekNoteOff: 'Bakgrundskontroller är avstängda, så panelen minns bara medan sidan är öppen.',
+    keyRough: 'Dålig timme', keyNoData: 'Inga mätvärden', thHour: 'Timme', thStalls: 'Hackande kontroller av 100',
+    weekReading: function (v) { return v.share == null ? 'inga mätvärden' : v.pct + ' av 100 kontroller hackade'; },
+    weekTip: function (v) { return hh(v.hour) + ' till ' + hh(v.hour + 1) + ': ' + v.reading; },
+    airTitle: 'Test: orsakar AirDrop hacken?',
+    airPill: function (v) { return 'AirDrop-radio: ' + (v.state === 'on' ? 'på' : v.state === 'off' ? 'av' : 'okänt'); },
+    withOn: 'Med AirDrop på', withOff: 'Med AirDrop av', notMeasured: 'Inte mätt än.',
+    perMin: function (v) { return v.v + ' per minut'; },
+    span: function (v) { return v.s < 60 ? v.s + ' s' : Math.floor(v.s / 60) + ' min ' + (v.s % 60) + ' s'; },
+    boxSub: function (v) { return v.h + ' hack på ' + v.span + (v.now ? '. Mäter nu.' : '.'); },
+    v_cause: function (v) { return 'Svar: AirDrop är orsaken. Hacken minskade från ' + v.on + ' till ' + v.off + ' per minut när det var av.'; },
+    v_not_cause: function (v) { return 'Svar: AirDrop är inte orsaken. Hacken var ungefär lika många (' + v.on + ' med det på, ' + v.off + ' med det av). Du kan slå på det igen.'; },
+    v_unclear: function (v) { return 'Inte tydligt än (' + v.on + ' med det på, ' + v.off + ' med det av). Låt sidan vara öppen några minuter till.'; },
+    v_calm: 'Nästan inga hack med AirDrop på, så det finns inget att testa just nu.',
+    v_step1: function (v) { return 'Steg 1 av 2: mäter med AirDrop på. ' + v.left + ' sekunder kvar. Du behöver inte göra något än.'; },
+    v_step1done: 'Steg 1 av 2 klart. Stäng nu av AirDrop: följ de 3 stegen nedan.',
+    v_backon: function (v) { return 'AirDrop slog på sig själv igen. Stäng av det igen för att bli klar (' + v.left + ' sekunder behövs till).'; },
+    v_step2: function (v) { return 'Steg 2 av 2: mäter med AirDrop av. ' + v.left + ' sekunder kvar. Vänta bara.'; },
+    v_offdone: function (v) { return 'Mätningen med AirDrop av är klar. Slå på AirDrop igen för att bli klar (' + v.left + ' sekunder behövs till med det på).'; },
+    v_unknown: 'Den här Macen visar inte sin AirDrop-radio, så testet går inte att göra.',
+    step1: 'Öppna appen Terminal.', step2: 'Klistra in det här och tryck på Retur.',
+    step3: 'Skriv ditt Mac-lösenord och tryck på Retur. Inget syns medan du skriver. Titta sedan på det här kortet i 2 minuter.',
+    backOn: 'Så slår du på AirDrop igen: starta om Macen, eller klistra in det här i Terminal.',
+    copy: 'Kopiera', copied: 'Kopierat',
+    footer: 'Wifi Dashboard ProMax',
+    hopsTitle: 'Var fördröjningen uppstår', hopsHint: 'Varje prick är ett meddelande på väg ut. Prickarna rör sig långsammare där fördröjningen är längre.',
+    hopsKey: 'Grönt är bra, gult är långsamt, rött är mycket långsamt.',
+    hopWifi: 'Wifi', hopInternet: 'Internet', nodeInternet: 'Internet', hopNoAnswer: 'inget svar',
+    tone_good: 'bra', tone_warn: 'långsamt', tone_bad: 'mycket långsamt', tone_idle: '',
+    subSignal: function (v) { return 'Signal: ' + v.word.toLowerCase(); },
+    subSpeed: function (v) { return 'Nedladdning ' + v.v + ' Mbit/s'; },
+    subDevices: function (v) { return v.n + (v.n === 1 ? ' annan enhet' : ' andra enheter') + (v.fresh ? ', ' + v.fresh + (v.fresh === 1 ? ' ny' : ' nya') : ''); },
+    keyRouter: 'Till routern', keyInternet: 'Till internet', lineRouter: 'Router', lineInternet: 'Internet', langGroup: 'Språk',
+    a_starting_t: 'Förbereder', a_starting: 'Gör de första mätningarna. Rådet visas om några sekunder.',
+    a_paused_t: 'Starta panelen igen', a_paused: 'Mätningen har stannat, så det finns inget att gå på.',
+    a_offline_t: 'Anslut till ditt wifi igen', a_offline: 'Den här datorn är inte ansluten till en router. Slå på wifi och välj ditt nätverk.',
+    a_no_internet_t: 'Starta om routern',
+    a_no_internet: 'Ditt wifi fungerar, men internet bakom det svarar inte. Dra ur routerns sladd, vänta 30 sekunder och sätt i den igen. Om det fortfarande är nere efter 5 minuter, ring din internetleverantör.',
+    a_weak_signal_t: 'Flytta dig närmare routern',
+    a_weak_signal: 'Signalen är svag, och det är det som orsakar hacken. Flytta dig närmare, eller ställ routern högre upp och en bit från väggar.',
+    a_airdrop_t: 'Stäng av AirDrop när du behöver en stabil anslutning',
+    a_airdrop: 'Testet längst ner på sidan visade att AirDrop orsakar de flesta hacken på den här Macen.',
+    a_crowded_t: 'Starta om routern',
+    a_crowded: 'En grannes nätverk ligger på samma kanal som ditt, vilket kan orsaka de här hacken. När routern startas om väljer den ofta en lugnare kanal.',
+    a_stalls_t: 'Starta om routern',
+    a_stalls: function (v) { return 'Ditt wifi stannar upp en bråkdels sekund då och då. En omstart löser det ofta.' + (v.platform === 'mac' ? ' Om det kommer tillbaka, kör AirDrop-testet längst ner på sidan.' : ''); },
+    a_provider_slow_t: 'Ring din internetleverantör',
+    a_provider_slow: 'Ditt wifi fungerar bra. Det långsamma är din internetleverantör. Läs upp de här siffrorna för dem:',
+    f_gw: function (v) { return 'Routern svarar på ' + v.v + ' ms'; },
+    f_net: function (v) { return 'Internet svarar på ' + v.v + ' ms'; },
+    f_down: function (v) { return 'Nedladdningshastighet: ' + v.v + ' Mbit/s'; },
+    a_new_device_t: 'Kontrollera den nya enheten',
+    a_new_device: function (v) { return v.count + (v.count === 1 ? ' enhet har anslutit som inte fanns' : ' enheter har anslutit som inte fanns') + ' vid din första kontroll. Leta upp ' + (v.count === 1 ? 'den' : 'dem') + ' i enhetslistan och ge namn åt dem du känner igen. Om du inte känner igen en enhet, byt wifi-lösenord i routern.'; },
+    a_bad_hours_t: 'Inget att göra just nu',
+    a_bad_hours: function (v) { return 'Ditt wifi fungerar bra just nu. Det är oftast sämst mellan ' + hh(v.start) + ' och ' + hh(v.end) + '.'; },
+    a_all_good_t: 'Inget att göra', a_all_good: 'Både ditt wifi och ditt internet fungerar bra.'
+  };
+  var STR = { en: EN, ar: AR, sv: SV };
+
+  function t(key, vars) {
+    var s = STR[lang][key];
+    if (s == null) s = EN[key];
+    if (s == null) return key;
+    return typeof s === 'function' ? s(vars || {}) : s;
+  }
+  function pickLang() {
+    var q = /[?&]lang=(en|ar|sv)\b/.exec(location.search);
+    if (q) return q[1];
+    try { var saved = localStorage.getItem('wifituner-lang'); if (STR[saved]) return saved; } catch (e) {}
+    var nav = (navigator.language || '').toLowerCase();
+    return /^ar\b/.test(nav) ? 'ar' : /^sv\b/.test(nav) ? 'sv' : 'en';
+  }
+  function clock(at) {
+    var d = new Date(at * 1000), loc = lang === 'ar' ? 'ar-EG-u-nu-latn' : lang === 'sv' ? 'sv-SE' : [];
+    var time = d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+    return (Date.now() - d.getTime() > 12 * 3600 * 1000) ? d.toLocaleDateString(loc) + ' ' + time : time;
+  }
+
+  var last = null, fails = 0, hoverX = null, weekHoverX = null, platform = 'mac';
+  var netsKey = null, devsKey = null, editing = null;
+
+  function setTone(node, tone) { node.className = node.className.replace(/tone-\w+/, 'tone-' + tone); }
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function svg(name, attrs, parent) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function post(path, body) {
+    return fetch(path, { method: 'POST', headers: { 'X-WifiTuner': '1', 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  }
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = 'Wifi Dashboard ProMax \u00B7 ' + t('title');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (node) { node.textContent = t(node.getAttribute('data-t')); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-t-aria]'), function (node) { node.setAttribute('aria-label', t(node.getAttribute('data-t-aria'))); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (node) { node.textContent = t('copy'); });
+    $('langs').setAttribute('aria-label', t('langGroup'));
+    Array.prototype.forEach.call(document.querySelectorAll('#langs button'), function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+    });
+  }
+
+  /* ---------- advice ---------- */
+  function renderAdvice(a) {
+    var f = a.facts || {};
+    setTone($('advice'), a.tone);
+    $('adviceIcon').innerHTML = ICONS[a.tone] || ICONS.idle;
+    $('adviceTitle').textContent = t('a_' + a.code + '_t', f);
+    $('adviceText').textContent = t('a_' + a.code, f);
+    var list = $('adviceFacts');
+    clear(list);
+    if (a.code === 'provider_slow') {
+      if (f.gw_ms != null) list.appendChild(el('li', '', t('f_gw', { v: Math.round(f.gw_ms) })));
+      if (f.net_ms != null) list.appendChild(el('li', '', t('f_net', { v: Math.round(f.net_ms) })));
+      if (f.down != null) list.appendChild(el('li', '', t('f_down', { v: Math.round(f.down) })));
+    }
+    list.hidden = !list.firstChild;
+  }
+
+  /* ---------- where the delay happens ---------- */
+  function hopTone(ms, good, warn) { return ms == null ? 'idle' : ms < good ? 'good' : ms < warn ? 'warn' : 'bad'; }
+  function setHop(id, tone, ms, name, dead, word) {
+    var hop = $(id), label = $(id + 'Label'), moving = !dead && ms != null;
+    setTone(hop, tone);
+    clear(label);
+    label.appendChild(document.createTextNode(name + ' \u00B7 '));
+    label.appendChild(el('strong', '', dead ? t('hopNoAnswer') : ms == null ? '\u2013' : t('ms', { v: Math.round(ms) })));
+    if (moving && word) label.appendChild(document.createTextNode(' \u00B7 ' + word));
+    hop.className = hop.className.replace(/ ?stopped/, '') + (moving ? '' : ' stopped');
+    if (moving) hop.style.setProperty('--dur', Math.max(1.5, Math.min(8, 1.5 + ms / 25)).toFixed(1) + 's');   // slower dots = longer delay
+  }
+  function renderHops(d) {
+    var st = d.status, lv = st.level, live = lv !== 'starting' && lv !== 'paused';
+    var wifi = st.typical_ms, net = st.internet_ms != null && wifi != null ? Math.max(0, st.internet_ms - wifi) : null;
+    var wDead = live && lv === 'offline', nDead = live && (lv === 'offline' || lv === 'no_internet');
+    var stalls = lv === 'hiccup' || lv === 'rough';
+    var wTone = !live ? 'idle' : wDead || lv === 'rough' ? 'bad' : lv === 'hiccup' ? 'warn' : hopTone(wifi, 30, 80);
+    var nTone = !live ? 'idle' : nDead ? 'bad' : hopTone(net, 100, 250);
+    setHop('hopWifi', wTone, live ? wifi : null, t('hopWifi'), wDead, stalls ? t('w_' + lv) : t('tone_' + wTone));
+    setHop('hopNet', nTone, live ? net : null, t('hopInternet'), nDead, t('tone_' + nTone));
+    $('nodeThis').textContent = platform === 'mac' ? t('this_mac') : t('this_pc');
+    $('nodeThisSub').textContent = d.signal ? t('subSignal', { word: t('sig_' + d.signal.label) }) : '';
+    var sub = $('nodeRouterSub'), mine = d.networks.last ? d.networks.last.mine : null;
+    clear(sub);
+    if (mine) sub.appendChild(el('bdi', '', mine));
+    $('nodeNetSub').textContent = d.speed.last ? t('subSpeed', { v: Math.round(d.speed.last.down) }) : '';
+    var devs = d.devices.last ? d.devices.last.list.filter(function (x) { return x.kind === 'device'; }) : null;
+    $('nodeDevices').textContent = devs ? t('subDevices', { n: devs.length, fresh: devs.filter(function (x) { return x['new']; }).length }) : '\u2013';
+  }
+
+  /* ---------- hero and tiles ---------- */
+  function renderHero(level, st, mine) {
+    var tone = TONES[level] || 'idle', live = st && level !== 'starting' && level !== 'paused';
+    setTone($('hero'), tone);
+    $('stateIcon').innerHTML = ICONS[tone];
+    $('heroLabel').textContent = mine ? t('rightNowOn') : t('rightNow');
+    if (mine) $('heroLabel').appendChild(el('bdi', '', mine));
+    $('stateWord').textContent = t('w_' + level);
+    $('stateLine').textContent = t('l_' + level);
+    var pct = live && st.steady_pct != null ? st.steady_pct : null;
+    $('steady').textContent = pct == null ? '–' : pct + '%';
+    $('arc').setAttribute('stroke-dasharray', (pct == null ? 0 : 377 * pct / 100).toFixed(1) + ' 377');
+    $('stateCount').textContent = live ? t('count', { n: st.hiccups, s: st.seconds, lost: st.lost }) : '';
+  }
+
+  function renderTiles(d) {
+    var sig = d.signal, bars = $('sigBars').children, i;
+    for (i = 0; i < 4; i++) bars[i].className = sig && i < sig.bars ? 'lit' : '';
+    if (sig) {
+      $('sigValue').textContent = t('sig_' + sig.label);
+      $('sigSub').textContent = sig.quality != null ? t('sigPct', { v: sig.quality, band: sig.band }) : t('sigDbm', { v: sig.rssi, band: sig.band });
+    } else {
+      $('sigValue').textContent = '–';
+      $('sigSub').textContent = d.connected || d.status.level === 'starting' ? t('sigReading') : t('sigOff');
+    }
+    var sp = d.speed, btn = $('spdBtn');
+    btn.disabled = sp.running;
+    btn.textContent = sp.running ? t('testing') : t('testSpeed');
+    if (sp.running) {
+      $('spdValue').textContent = t('testing');
+      $('spdSub').textContent = t('speedRunning');
+    } else if (sp.last) {
+      $('spdValue').textContent = t('mbps', { v: Math.round(sp.last.down) });
+      var use = sp.last.down >= 25 ? t('use4k') : sp.last.down >= 5 ? t('useHd') : t('useSlow');
+      $('spdSub').textContent = t('speedSub', { use: use, up: Math.round(sp.last.up), time: clock(sp.last.at) });
+    } else {
+      $('spdValue').textContent = '–';
+      $('spdSub').textContent = sp.error ? t('speedFailed') : t('notTested');
+    }
+    var st = d.status;
+    if (st.typical_ms != null) {
+      $('dlyValue').textContent = t('ms', { v: Math.round(st.typical_ms) });
+      var q = st.typical_ms < 30 ? t('quick') : st.typical_ms < 80 ? t('bitSlow') : t('slow');
+      $('dlySub').textContent = t('delaySub', { q: q, net: st.internet_ms != null ? Math.round(st.internet_ms) : null });
+    } else {
+      $('dlyValue').textContent = '–';
+      $('dlySub').textContent = t('waiting');
+    }
+  }
+
+  /* ---------- networks ---------- */
+  function barsIcon(n) {
+    var b = el('span', 'bars'), i, bar;
+    b.setAttribute('aria-hidden', 'true');
+    for (i = 0; i < 4; i++) { bar = document.createElement('i'); if (i < n) bar.className = 'lit'; b.appendChild(bar); }
+    return b;
+  }
+  function netRow(n) {
+    var li = el('li', n.mine ? 'mine' : ''), mid = el('div'), name = el('div', 'name');
+    var title = el('bdi', '', n.hidden ? t('hiddenNet') : n.name);
+    name.appendChild(title);
+    if (n.mine) name.appendChild(el('span', 'pill', t('yours')));
+    mid.appendChild(name);
+    mid.appendChild(el('div', 'meta', t('netMeta', { bands: n.bands, channels: n.channels, shares: !n.mine && n.same_channel })));
+    li.appendChild(barsIcon(n.bars)); li.appendChild(mid); li.appendChild(el('span', 'word', t('sig_' + n.label)));
+    return li;
+  }
+  function renderNetworks(nw) {
+    var btn = $('scanBtn'), sum = $('netSummary'), cur = nw.last;
+    btn.disabled = nw.running;
+    btn.textContent = nw.running ? t('scanning') : t('scanAgain');
+    if (!cur) {
+      sum.textContent = nw.running ? t('scanningLong') : nw.error ? (STR.en['scanFailed_' + platform] ? t('scanFailed_' + platform) : t('scanFailed')) : t('notScanned');
+      if (netsKey !== 'none') { clear($('nets')); clear($('netsRest')); $('moreNets').hidden = true; netsKey = 'none'; }
+      return;
+    }
+    var others = cur.list.filter(function (n) { return !n.mine; }).length;
+    sum.textContent = t('netSummary', { mine: cur.mine, others: others, sharing: cur.sharing, time: clock(cur.at) });
+    var key = cur.at + '|' + lang;
+    if (netsKey === key) return;
+    netsKey = key;
+    var top = $('nets'), rest = $('netsRest'), SHOW = 5;
+    clear(top); clear(rest);
+    cur.list.forEach(function (n, i) { (i < SHOW ? top : rest).appendChild(netRow(n)); });
+    $('moreNets').hidden = cur.list.length <= SHOW;
+    $('moreNetsSummary').textContent = t('showMore', { n: cur.list.length - SHOW });
+  }
+
+  /* ---------- devices ---------- */
+  function saveName(d, value) {
+    var label = value.trim().slice(0, 40);
+    var list = last && last.devices.last ? last.devices.last.list : [];
+    list.forEach(function (row) {                                // show it at once; the service confirms a moment later
+      if (row.id === d.id) { row.label = label; row.named = !!label; row.new = false; }
+    });
+    editing = null; devsKey = null;
+    post('/api/device-name', { id: d.id, label: label }).catch(function () {});
+    if (last) renderDevices(last.devices);
+  }
+  function devRow(d) {
+    var li = el('li', d.kind === 'this' ? 'mine' : d.new ? 'fresh' : ''), mid = el('div'), end = el('span');
+    var icon = document.createElementNS(NS, 'svg');
+    icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('class', 'glyph'); icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = GLYPHS[d.kind] || GLYPHS.device;
+    var shown = d.label || d.name || (d.kind === 'router' ? t('yourRouter') : d.private ? t('unnamedPhone') : t('unnamedDev'));
+
+    if (editing === d.id && d.kind === 'device') {
+      var form = el('div', 'edit'), input = document.createElement('input');
+      input.type = 'text'; input.maxLength = 40; input.value = d.label || ''; input.placeholder = t('nameHint');
+      input.setAttribute('dir', 'auto'); input.setAttribute('aria-label', t('nameIt'));
+      var ok = el('button', '', t('save')), no = el('button', 'quiet', t('cancel'));
+      ok.type = 'button'; no.type = 'button';
+      ok.addEventListener('click', function () { saveName(d, input.value); });
+      no.addEventListener('click', function () { editing = null; devsKey = null; renderDevices(last.devices); });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') saveName(d, input.value);
+        if (e.key === 'Escape') { editing = null; devsKey = null; renderDevices(last.devices); }
+      });
+      form.appendChild(input); form.appendChild(ok); form.appendChild(no);
+      mid.appendChild(form);
+      setTimeout(function () { input.focus(); }, 0);
+    } else {
+      var name = el('div', 'name');
+      name.appendChild(el('bdi', '', shown));
+      if (d.new) name.appendChild(el('span', 'pill alert', t('newDevice')));
+      mid.appendChild(name);
+    }
+    mid.appendChild(el('div', 'meta', t('devMeta', { ip: d.ip, auto: d.label && d.name ? d.name : '', hides: d.private && d.kind === 'device' })));
+
+    if (d.kind === 'device') {
+      if (editing !== d.id) {
+        var btn = el('button', 'quiet', d.label ? t('rename') : t('nameIt'));
+        btn.type = 'button';
+        btn.addEventListener('click', function () { editing = d.id; devsKey = null; renderDevices(last.devices); });
+        end.appendChild(btn);
+      }
+    } else {
+      end.className = 'word';
+      end.textContent = d.kind === 'this' ? (platform === 'mac' ? t('this_mac') : t('this_pc')) : t('router');
+    }
+    li.appendChild(icon); li.appendChild(mid); li.appendChild(end);
+    return li;
+  }
+  function renderDevices(dv) {
+    var btn = $('devBtn'), sum = $('devSummary'), cur = dv.last;
+    btn.disabled = dv.running;
+    btn.textContent = dv.running ? t('looking') : t('findAgain');
+    if (!cur) {
+      sum.textContent = dv.running ? t('lookingLong') : dv.error ? t('devFailed') : t('notChecked');
+      return;
+    }
+    var others = cur.list.filter(function (d) { return d.kind === 'device'; });
+    sum.textContent = t('devSummary', {
+      others: others.length, time: clock(cur.at),
+      fresh: others.filter(function (d) { return d.new; }).length,
+      unnamed: others.filter(function (d) { return !d.label; }).length
+    });
+    var key = cur.at + '|' + cur.rev + '|' + lang + '|' + platform;
+    if (devsKey === key || (editing && devsKey !== null)) return;         // never redraw under someone typing a name
+    devsKey = key;
+    var top = $('devs'), rest = $('devsRest'), SHOW = 5;
+    clear(top); clear(rest);
+    cur.list.forEach(function (d, i) { (i < SHOW ? top : rest).appendChild(devRow(d)); });
+    $('moreDevs').hidden = cur.list.length <= SHOW;
+    $('moreDevsSummary').textContent = t('showMore', { n: cur.list.length - SHOW });
+  }
+
+  /* ---------- the 60-second chart ---------- */
+  function renderChart(d) {
+    var plot = $('plot'), chart = $('chart'), W = plot.clientWidth || 600, H = 176;
+    var m = { l: 56, r: 84, t: 12, b: 24 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var series = d ? d.series : [], win = d ? d.window : 60, line = d ? d.hiccup_ms : 50, peak = 0;
+    series.forEach(function (s) { if (s.ms != null && s.ms > peak) peak = s.ms; if (s.net != null && s.net > peak) peak = s.net; });
+    var ymax = Math.max(100, Math.min(400, Math.ceil(peak / 50) * 50));
+    var X = function (ago) { return m.l + pw * (1 - Math.min(ago, win) / win); };
+    var Y = function (ms) { return m.t + ph * (1 - Math.min(ms, ymax) / ymax); };
+    chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    clear(chart);
+    [0, ymax].forEach(function (v) {
+      svg('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: C.hair, 'stroke-width': 1 }, chart);
+      svg('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, chart).textContent = v;
+    });
+    svg('line', { x1: m.l, x2: W - m.r, y1: Y(line), y2: Y(line), stroke: C.text3, 'stroke-width': 1, 'stroke-dasharray': '4 4' }, chart);
+    svg('text', { x: m.l - 8, y: Y(line) + 4, 'text-anchor': 'end' }, chart).textContent = line;
+    [[win, t('axisAgo', { n: win }), 'start'], [win / 2, t('axisMid', { n: win / 2 }), 'middle'], [0, t('axisNow'), 'end']].forEach(function (a) {
+      svg('text', { x: X(a[0]), y: H - 4, 'text-anchor': a[2], direction: 'ltr' }, chart).textContent = a[1];
+    });
+    var drawLine = function (key, color) {
+      var path = '', pen = false, end = null;
+      series.forEach(function (s) {
+        var v = s[key];
+        if (v == null) { pen = false; return; }
+        path += (pen ? 'L' : 'M') + X(s.ago).toFixed(1) + ' ' + Y(v).toFixed(1);
+        pen = true; end = Y(v);
+      });
+      if (path) svg('path', { d: path, fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, chart);
+      return end;
+    };
+    var endNet = drawLine('net', C.s2), endGw = drawLine('ms', C.s1), tags = [];
+    if (endGw != null) tags.push({ y: endGw, text: t('lineRouter'), color: C.s1 });
+    if (endNet != null) tags.push({ y: endNet, text: t('lineInternet'), color: C.s2 });
+    tags.sort(function (p, q) { return p.y - q.y; });
+    if (tags.length === 2 && tags[1].y - tags[0].y < 16) { var mid = (tags[0].y + tags[1].y) / 2; tags[0].y = mid - 8; tags[1].y = mid + 8; }
+    tags.forEach(function (tag) {                       // each line is named at its end, not by colour alone
+      var y = Math.max(m.t + 4, Math.min(m.t + ph - 4, tag.y));
+      svg('circle', { cx: W - m.r + 8, cy: y, r: 4, fill: tag.color }, chart);
+      svg('text', { x: W - m.r + 16, y: y + 4, 'text-anchor': 'start', direction: 'ltr' }, chart).textContent = tag.text;
+    });
+    series.forEach(function (s) {
+      if (s.ms == null) {
+        var x = X(s.ago), y = m.t + 4;
+        svg('path', { d: 'M' + (x - 4) + ' ' + (y - 4) + 'l8 8M' + (x + 4) + ' ' + (y - 4) + 'l-8 8', stroke: C.bad, 'stroke-width': 2, 'stroke-linecap': 'round' }, chart);
+      } else if (s.ms > line) {
+        svg('circle', { cx: X(s.ago), cy: Y(s.ms), r: 4, fill: C.warn, stroke: C.panel, 'stroke-width': 2 }, chart);
+      }
+    });
+    var read = function (s) { return t('reading', { ms: s.ms == null ? null : Math.round(s.ms), hic: s.ms != null && s.ms > line }); };
+    var readNet = function (s) { return t('reading', { ms: s.net == null ? null : Math.round(s.net), hic: false }); };
+    var tip = $('tip');
+    if (hoverX != null && series.length) {
+      var best = null, dist = 1e9;
+      series.forEach(function (s) { var dx = Math.abs(X(s.ago) - hoverX); if (dx < dist) { dist = dx; best = s; } });
+      var bx = X(best.ago);
+      svg('line', { x1: bx, x2: bx, y1: m.t, y2: m.t + ph, stroke: C.text3, 'stroke-width': 1 }, chart);
+      tip.textContent = t('tip', { ago: Math.round(best.ago), reading: read(best), internet: readNet(best) });
+      tip.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, bx - tip.offsetWidth / 2)) + 'px';
+    } else {
+      tip.style.display = 'none';
+    }
+    if ($('numbers').open) {
+      var rows = $('rows');
+      clear(rows);
+      series.slice().reverse().forEach(function (s) {
+        var tr = document.createElement('tr');
+        tr.appendChild(el('td', '', Math.round(s.ago)));
+        tr.appendChild(el('td', '', read(s)));
+        tr.appendChild(el('td', '', readNet(s)));
+        rows.appendChild(tr);
+      });
+    }
+  }
+
+  /* ---------- the week ---------- */
+  function renderWeek(d) {
+    var w = d ? d.week : null, plot = $('weekPlot'), chart = $('weekChart'), W = plot.clientWidth || 600, H = 176;
+    if (!w) { $('weekFinding').textContent = ''; return; }
+    $('weekFinding').textContent = w.code === 'bad_hours' ? t('weekBad', { start: w.from, end: w.to, days: w.bad_days })
+      : w.code === 'steady' ? t('weekSteady', { h: w.hours, days: w.days }) : t('weekLearning', { h: w.hours });
+    $('weekNote').textContent = d.memory ? t('weekNoteOn') : t('weekNoteOff');
+    var m = { l: 56, r: 12, t: 12, b: 24 }, pw = W - m.l - m.r, ph = H - m.t - m.b, top = 0;
+    w.profile.forEach(function (p) { if (p.share != null && p.share > top) top = p.share; });
+    var ymax = Math.max(0.1, Math.ceil(top * 20) / 20), slot = pw / 24, bw = Math.max(2, slot - 2);
+    var Y = function (v) { return m.t + ph * (1 - Math.min(v, ymax) / ymax); };
+    chart.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    clear(chart);
+    [0, ymax].forEach(function (v) {
+      svg('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: C.hair, 'stroke-width': 1 }, chart);
+      svg('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, chart).textContent = Math.round(v * 100) + '%';
+    });
+    [0, 6, 12, 18].forEach(function (h) {
+      svg('text', { x: m.l + slot * h + 1, y: H - 4, 'text-anchor': 'start' }, chart).textContent = hh(h);
+    });
+    var base = Y(0), hover = null;
+    if (weekHoverX != null) hover = Math.max(0, Math.min(23, Math.floor((weekHoverX - m.l) / slot)));
+    w.profile.forEach(function (p) {
+      var x = m.l + slot * p.hour + 1;
+      if (p.share == null) {
+        svg('line', { x1: x + 2, x2: x + bw - 2, y1: base - 2, y2: base - 2, stroke: C.border, 'stroke-width': 2, 'stroke-linecap': 'round' }, chart);
+      } else {
+        var y = Math.min(Y(p.share), base - 2), r = Math.min(4, bw / 2, base - y);
+        var dpath = 'M' + x + ' ' + base + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'H' + (x + bw - r) + 'Q' + (x + bw) + ' ' + y + ' ' + (x + bw) + ' ' + (y + r) + 'V' + base + 'Z';
+        svg('path', { d: dpath, fill: p.bad ? C.warn : C.accent, opacity: hover == null || hover === p.hour ? 1 : 0.5 }, chart);
+      }
+    });
+    var read = function (p) { return t('weekReading', { share: p.share, pct: p.share == null ? null : Math.round(p.share * 100) }); };
+    var tip = $('weekTip');
+    if (hover != null) {
+      var hp = w.profile[hover], cx = m.l + slot * hover + slot / 2;
+      tip.textContent = t('weekTip', { hour: hover, reading: read(hp) });
+      tip.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      tip.style.display = 'block';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, cx - tip.offsetWidth / 2)) + 'px';
+    } else {
+      tip.style.display = 'none';
+    }
+    if ($('weekNumbers').open) {
+      var rows = $('weekRows');
+      clear(rows);
+      w.profile.forEach(function (p) {
+        var tr = document.createElement('tr'), a = el('td', '', hh(p.hour) + ' - ' + hh(p.hour + 1));
+        a.setAttribute('dir', 'ltr');
+        tr.appendChild(a);
+        tr.appendChild(el('td', '', p.share == null ? t('keyNoData') : String(Math.round(p.share * 100))));
+        rows.appendChild(tr);
+      });
+    }
+  }
+
+  /* ---------- AirDrop test (Mac only) ---------- */
+  function renderBox(prefix, side, need, isNow) {
+    $('box' + prefix).className = 'box' + (isNow ? ' now' : '');
+    var key = prefix.toLowerCase();
+    if (!side.secs) {
+      $(key + 'Value').textContent = '–';
+      $(key + 'Sub').textContent = t('notMeasured');
+    } else {
+      $(key + 'Value').textContent = t('perMin', { v: side.per_min });
+      $(key + 'Sub').textContent = t('boxSub', { h: side.hiccups, span: t('span', { s: side.secs }), now: isNow });
+    }
+    $(key + 'Bar').style.width = Math.min(100, 100 * side.secs / need) + '%';
+  }
+  function renderAirdrop(a) {
+    $('test').hidden = a.state === 'unsupported';      // AirDrop exists on Apple computers only
+    if (a.state === 'unsupported') return;
+    var on = a.on, off = a.off, need = a.need_s, tone = 'idle', text, v = { on: on.per_min, off: off.per_min };
+    $('airPill').textContent = t('airPill', { state: a.state });
+    renderBox('On', on, need, a.state === 'on');
+    renderBox('Off', off, need, a.state === 'off');
+    if (a.code === 'cause') { tone = 'good'; text = t('v_cause', v); }
+    else if (a.code === 'not_cause') { tone = 'warn'; text = t('v_not_cause', v); }
+    else if (a.code === 'unclear') text = t('v_unclear', v);
+    else if (a.code === 'calm') { tone = 'good'; text = t('v_calm'); }
+    else if (a.state === 'on' && on.secs < need) text = t('v_step1', { left: need - on.secs });
+    else if (a.state === 'on' && off.secs === 0) text = t('v_step1done');
+    else if (a.state === 'on') text = t('v_backon', { left: need - off.secs });
+    else if (a.state === 'off' && off.secs < need) text = t('v_step2', { left: need - off.secs });
+    else if (a.state === 'off') text = t('v_offdone', { left: need - on.secs });
+    else text = t('v_unknown');
+    setTone($('test'), tone);
+    $('verdictIcon').innerHTML = ICONS[tone];
+    $('verdictText').textContent = text;
+    $('stepsOff').hidden = a.state !== 'on' || a.code === 'calm';
+    $('stepsOn').hidden = a.state !== 'off';
+  }
+
+  /* ---------- putting it together ---------- */
+  function render(d) {
+    last = d;
+    platform = d.platform || 'mac';
+    $('live').className = 'live on';
+    $('liveText').textContent = d.demo ? t('demo') : t('live');
+    renderAdvice(d.advice);
+    renderHero(d.status.level, d.status, d.networks.last ? d.networks.last.mine : null);
+    renderHops(d);
+    renderTiles(d);
+    renderNetworks(d.networks);
+    renderDevices(d.devices);
+    renderChart(d);
+    renderWeek(d);
+    renderAirdrop(d.airdrop);
+  }
+  function paused() {
+    $('live').className = 'live';
+    $('liveText').textContent = t('paused');
+    renderHero('paused', null, null);
+    renderHops({ status: { level: 'paused' }, signal: null, networks: { last: null }, speed: { last: null }, devices: { last: null } });
+    renderAdvice({ code: 'paused', tone: 'idle', facts: {} });
+  }
+  function blank() {
+    $('liveText').textContent = t('connecting');
+    renderHero('starting', null, null);
+    renderHops({ status: { level: 'starting' }, signal: null, networks: { last: null }, speed: { last: null }, devices: { last: null } });
+    renderAdvice({ code: 'starting', tone: 'idle', facts: {} });
+    $('sigSub').textContent = t('sigReading'); $('spdSub').textContent = t('notTested'); $('dlySub').textContent = t('waiting');
+    $('spdBtn').textContent = t('testSpeed'); $('scanBtn').textContent = t('scanAgain'); $('devBtn').textContent = t('findAgain');
+    $('netSummary').textContent = t('scanningLong'); $('devSummary').textContent = t('lookingLong');
+    renderChart(null);
+  }
+  function setLang(next) {
+    lang = next;
+    try { localStorage.setItem('wifituner-lang', lang); } catch (e) {}
+    netsKey = devsKey = null;
+    applyStatic();
+    if (last) render(last); else blank();
+  }
+  function tick() {
+    fetch('/api/live', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function (d) { fails = 0; render(d); })
+      .catch(function () { fails++; if (fails >= 3) paused(); })
+      .then(function () { setTimeout(tick, 1000); });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('#langs button'), function (b) {
+    b.addEventListener('click', function () { setLang(b.getAttribute('data-lang')); });
+  });
+  $('spdBtn').addEventListener('click', function () { $('spdBtn').disabled = true; post('/api/speedtest').catch(function () {}); });
+  $('devBtn').addEventListener('click', function () { $('devBtn').disabled = true; post('/api/devices').catch(function () {}); });
+  $('scanBtn').addEventListener('click', function () { $('scanBtn').disabled = true; post('/api/scan').catch(function () {}); });
+  $('plot').addEventListener('mousemove', function (e) { hoverX = e.clientX - $('plot').getBoundingClientRect().left; renderChart(last); });
+  $('plot').addEventListener('mouseleave', function () { hoverX = null; renderChart(last); });
+  $('weekPlot').addEventListener('mousemove', function (e) { weekHoverX = e.clientX - $('weekPlot').getBoundingClientRect().left; renderWeek(last); });
+  $('weekPlot').addEventListener('mouseleave', function () { weekHoverX = null; renderWeek(last); });
+  $('numbers').addEventListener('toggle', function () { renderChart(last); });
+  $('weekNumbers').addEventListener('toggle', function () { renderWeek(last); });
+  window.addEventListener('resize', function () { renderChart(last); renderWeek(last); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var text = $(btn.getAttribute('data-copy')).textContent;
+      var done = function () { btn.textContent = t('copied'); setTimeout(function () { btn.textContent = t('copy'); }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+    });
+  });
+
+  lang = pickLang();
+  applyStatic();
+  blank();
+  tick();
+})();
+</script>
+</body>
+</html>
