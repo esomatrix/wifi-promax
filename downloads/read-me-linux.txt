@@ -1,0 +1,19 @@
+WIFI PROMAX FOR LINUX
+
+English
+1. Open a terminal in this folder.
+2. Type: sh start-wifi-promax.sh
+3. Your browser opens the dashboard. To stop it, press Ctrl+C in the terminal.
+You need Python 3. It is usually there already. If not: sudo apt install python3
+
+العربية
+1. افتح Terminal داخل هذا المجلد
+2. اكتب: sh start-wifi-promax.sh
+3. لوحة القياس تفتح في المتصفح، وللإيقاف اضغط Ctrl+C في الـ Terminal
+تحتاج Python 3، وغالباً موجود عندك. لو غير موجود: sudo apt install python3
+
+Svenska
+1. Öppna en terminal i den här mappen.
+2. Skriv: sh start-wifi-promax.sh
+3. Panelen öppnas i webbläsaren. Tryck Ctrl+C i terminalen för att avsluta.
+Du behöver Python 3. Det finns oftast redan. Om inte: sudo apt install python3

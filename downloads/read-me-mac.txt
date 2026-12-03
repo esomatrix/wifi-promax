@@ -1,0 +1,16 @@
+WIFI PROMAX FOR MAC
+
+English
+1. Double-click "Start Wifi ProMax.command".
+2. If the Mac blocks it, press Done. Open System Settings, then Privacy & Security, scroll down and press Open Anyway. You do this once. The Mac asks because the file comes from the internet and is not from a company Apple has checked.
+3. Your browser opens the dashboard. To stop it, close the Terminal window.
+
+العربية
+1. افتح الملف "Start Wifi ProMax.command" بضغطتين
+2. لو الماك منع الفتح اضغط Done، ثم افتح System Settings ثم Privacy & Security وانزل تحت واضغط Open Anyway، مرة واحدة فقط. الماك يسأل لأن الملف من الإنترنت وليس من شركة فحصتها Apple
+3. لوحة القياس تفتح في المتصفح، وللإيقاف اقفل نافذة Terminal
+
+Svenska
+1. Dubbelklicka på "Start Wifi ProMax.command".
+2. Om datorn stoppar filen, tryck Klar. Öppna Systeminställningar, sedan Integritet och säkerhet, rulla ned och tryck Öppna ändå. Det görs bara en gång. Datorn frågar eftersom filen kommer från internet och inte från ett företag som Apple har kontrollerat.
+3. Panelen öppnas i webbläsaren. Stäng Terminal-fönstret för att avsluta.

@@ -1,0 +1,22 @@
+WIFI PROMAX FOR WINDOWS
+
+English
+1. Right-click the zip file and choose Extract All. Do not start it from inside the zip.
+2. Double-click "Start Wifi ProMax.bat".
+3. If Windows shows a blue warning, press More info, then Run anyway. Windows asks because the file comes from the internet and has no company signature.
+4. If it asks to install Python, press Y. Python is free and is needed once.
+5. Your browser opens the dashboard. To stop it, close the black window.
+
+العربية
+1. اضغط على ملف zip بالزر اليمين واختر Extract All، لا تشغله من داخل الـ zip
+2. افتح الملف "Start Wifi ProMax.bat" بضغطتين
+3. لو ظهر تحذير أزرق اضغط More info ثم Run anyway. Windows يسأل لأن الملف من الإنترنت وليس عليه توقيع شركة
+4. لو طلب تثبيت Python اضغط Y. البرنامج مجاني ويتثبت مرة واحدة
+5. لوحة القياس تفتح في المتصفح، وللإيقاف اقفل النافذة السوداء
+
+Svenska
+1. Högerklicka på zip-filen och välj Extrahera alla. Starta den inte inifrån zip-filen.
+2. Dubbelklicka på "Start Wifi ProMax.bat".
+3. Om Windows visar en blå varning, tryck Mer information och sedan Kör ändå. Windows frågar eftersom filen kommer från internet och saknar signatur från ett företag.
+4. Om den frågar om Python ska installeras, tryck Y. Python är gratis och behövs bara en gång.
+5. Panelen öppnas i webbläsaren. Stäng det svarta fönstret för att avsluta.
