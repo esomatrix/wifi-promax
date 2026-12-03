@@ -1,16 +1,34 @@
 WIFI PROMAX FOR MAC
 
 English
-1. Double-click "Start Wifi ProMax.command".
-2. If the Mac blocks it, press Done. Open System Settings, then Privacy & Security, scroll down and press Open Anyway. You do this once. The Mac asks because the file comes from the internet and is not from a company Apple has checked.
-3. Your browser opens the dashboard. To stop it, close the Terminal window.
+EASIEST WAY: open Terminal, paste this line and press Return.
+   curl -fsSL https://esomatrix.github.io/wifi-promax/start.sh | sh
+
+OR USE THE FILE IN THIS FOLDER:
+1. Double-click "Start Wifi ProMax.command". The Mac says "Not Opened". Press Done, not Move to Trash.
+2. Open System Settings, then Privacy & Security. Scroll to the bottom and press Open Anyway.
+3. Press Open Anyway again, then use Touch ID or your Mac password. You do this once.
+The Mac asks because the file has no paid Apple signature.
+Your browser opens Wifi ProMax. To stop it, close the Terminal window.
 
 العربية
-1. افتح الملف "Start Wifi ProMax.command" بضغطتين
-2. لو الماك منع الفتح اضغط Done، ثم افتح System Settings ثم Privacy & Security وانزل تحت واضغط Open Anyway، مرة واحدة فقط. الماك يسأل لأن الملف من الإنترنت وليس من شركة فحصتها Apple
-3. لوحة القياس تفتح في المتصفح، وللإيقاف اقفل نافذة Terminal
+أسهل طريقة: افتح Terminal والصق هذا السطر واضغط Return
+   curl -fsSL https://esomatrix.github.io/wifi-promax/start.sh | sh
+
+أو استخدم الملف الموجود هنا:
+1. اضغط مرتين على "Start Wifi ProMax.command"، تظهر رسالة Not Opened، اضغط Done ولا تضغط Move to Trash
+2. افتح System Settings ثم Privacy & Security وانزل لآخر الصفحة واضغط Open Anyway
+3. اضغط Open Anyway مرة ثانية ثم استخدم Touch ID أو password الماك، مرة واحدة فقط
+الماك يسأل لأن الملف ليس عليه توقيع Apple المدفوع
+Wifi ProMax يفتح في المتصفح، وللإيقاف اقفل نافذة Terminal
 
 Svenska
-1. Dubbelklicka på "Start Wifi ProMax.command".
-2. Om Macen stoppar filen klickar du på Klar. Öppna Systeminställningar, klicka på Integritet och säkerhet, rulla nedåt och klicka på Öppna ändå. Det behöver du bara göra en gång. Macen frågar eftersom filen är hämtad från internet och inte kommer från ett företag som Apple har kontrollerat.
-3. Wifi ProMax öppnas i din webbläsare. När du vill avsluta stänger du Terminal-fönstret.
+ENKLAST: öppna Terminal, klistra in den här raden och tryck på retur.
+   curl -fsSL https://esomatrix.github.io/wifi-promax/start.sh | sh
+
+ELLER ANVÄND FILEN I DEN HÄR MAPPEN:
+1. Dubbelklicka på "Start Wifi ProMax.command". Macen säger att filen inte öppnades. Klicka på Klar. Flytta den inte till papperskorgen.
+2. Öppna Systeminställningar och klicka på Integritet och säkerhet. Rulla längst ned och klicka på Öppna ändå.
+3. Klicka på Öppna ändå en gång till och använd Touch ID eller lösenordet till din Mac. Det behöver du bara göra en gång.
+Macen frågar eftersom filen saknar Apples betalda signatur.
+Wifi ProMax öppnas i din webbläsare. När du vill avsluta stänger du Terminal-fönstret.
