@@ -52,7 +52,7 @@ def main():
                 break
             time.sleep(1)
 
-        for key in ("platform", "status", "advice", "series", "signal", "speed", "airdrop", "networks", "devices", "week"):
+        for key in ("platform", "status", "advice", "series", "signal", "speed", "airdrop", "networks", "devices", "apps", "week"):
             assert key in live, "missing " + key
         assert live["status"]["level"] in ("starting", "smooth", "hiccup", "rough", "offline", "no_internet"), live["status"]
         assert len(live["series"]) >= 5, "expected at least 5 readings, got %d" % len(live["series"])
@@ -62,6 +62,7 @@ def main():
         assert get("/api/live", headers={"Host": "example.com:%d" % PORT})[0] == 403
         assert get("/api/speedtest", method="POST")[0] == 403
         assert get("/api/device-name", method="POST")[0] == 403
+        assert get("/api/apps", method="POST")[0] == 403
         assert get("/api/device-name", method="POST", headers={"X-WifiTuner": "1"})[0] == 400      # no device given
         assert get("/nothing-here")[0] == 404
 

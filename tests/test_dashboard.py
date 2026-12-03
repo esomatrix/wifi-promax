@@ -192,6 +192,45 @@ SSID 3 :
 """
 
 
+class Apps(unittest.TestCase):
+    def test_only_internet_traffic_counts(self):
+        self.assertTrue(mac.is_internet("tcp4 192.168.1.5:50000<->1.1.1.1:443"))
+        self.assertTrue(mac.is_internet("tcp6 2606:4700:4700::1.50000<->2606:4700:4700::1111.443"))
+        self.assertTrue(mac.is_internet("udp4 *:50123<->*:*"))                              # a video call
+        for home in ("tcp4 192.168.1.5:50000<->192.168.1.40:7000", "tcp4 127.0.0.1:50000<->127.0.0.1:8765",
+                     "tcp6 fe80::1%en0.49152<->fe80::2%en0.62854", "udp4 192.168.1.5:5353<->224.0.0.251:5353",
+                     "udp4 *:5353<->*:*", "udp6 *.5353<->*.*", "tcp4 *:22<->*:*"):
+            self.assertFalse(mac.is_internet(home), home)
+
+    def test_reading(self):
+        text = ("\n".join([",bytes_in,bytes_out,", "Web Browser.10,900,900,", "tcp4 192.168.1.5:1<->1.1.1.1:443,900,900,",
+                           ",bytes_in,bytes_out,", "Web Browser.10,700,60,", "tcp4 192.168.1.5:1<->1.1.1.1:443,500,50,",
+                           "udp4 192.168.1.5:2<->8.8.8.8:443,100,10,", "tcp4 192.168.1.5:3<->192.168.1.9:445,100,0,",
+                           "a, odd.name.11,5,5,", "tcp4 192.168.1.5:4<->1.0.0.1:443,5,,"]))
+        self.assertEqual(mac.parse_nettop(text), {10: [600, 60, "Web Browser"], 11: [5, 0, "a, odd.name"]})
+        self.assertIsNone(mac.parse_nettop(""))
+        self.assertIsNone(mac.parse_nettop(",bytes_in,bytes_out,\n"))                        # one sample says nothing
+
+    def test_names(self):
+        self.assertEqual(mac.app_name("/Applications/Google Chrome.app/Contents/Frameworks/H.app/Contents/MacOS/Google Chrome Helper"),
+                         ("Google Chrome", False))
+        self.assertEqual(mac.app_name("/System/Applications/Mail.app/Contents/MacOS/Mail"), ("Mail", True))
+        self.assertEqual(mac.app_name("/System/Library/PrivateFrameworks/CloudKitDaemon.framework/Support/cloudd"), ("iCloud", True))
+        self.assertEqual(mac.app_name("/Users/x/.local/share/tool/versions/2.1.0"), ("tool", False))
+        self.assertEqual(mac.parse_ps("  10 /Applications/A B.app/Contents/MacOS/A B\n x\n"), {10: "/Applications/A B.app/Contents/MacOS/A B"})
+
+    def test_grouped_and_sorted(self):
+        rows = server.group_apps([{"name": "A", "system": False, "down": 100000, "up": 0}, {"name": "B", "system": True, "down": 5000000, "up": 0},
+                                  {"name": "A", "system": False, "down": 400000, "up": 100000}, {"name": "tiny", "system": True, "down": 10, "up": 0}], 5)
+        self.assertEqual([(r["name"], r["down"], r["up"], r["level"]) for r in rows], [("B", 8.0, 0.0, "heavy"), ("A", 0.8, 0.16, "some")])
+        self.assertEqual(server.group_apps([], 5), [])
+
+    def test_other_systems_leave_it_out(self):
+        self.assertIsNone(win.internet_apps)
+        self.assertIsNone(linux.internet_apps)
+        self.assertFalse(demo.snapshot("windows")["apps"]["supported"])
+
+
 class Windows(unittest.TestCase):
     def test_ping(self):
         self.assertEqual(win.parse_ping("Reply from 192.168.1.1: bytes=32 time=5ms TTL=64"), 5.0)
@@ -435,6 +474,7 @@ class Demo(unittest.TestCase):
             self.assertEqual(set(fake["airdrop"]), set(real["airdrop"]))
             self.assertEqual(set(fake["advice"]), set(real["advice"]))
             self.assertEqual(set(fake["devices"]["last"]["list"][0]), {"id", "ip", "name", "kind", "private", "label", "named", "new"})
+            self.assertEqual(set(fake["apps"]), set(real["apps"]))
             self.assertTrue(fake["demo"])
         self.assertEqual(demo.snapshot("windows")["airdrop"]["state"], "unsupported")
 
