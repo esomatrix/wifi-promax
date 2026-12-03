@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Wifi Dashboard ProMax for macOS, Windows and Linux. Local only. Needs Python 3.8+.
+"""Wifi ProMax for macOS, Windows and Linux. Local only. Needs Python 3.8+.
 
 Usage:  python3 server.py [--open]      then open http://127.0.0.1:8765
         python3 server.py --demo        shows made-up data and measures nothing (=windows or =linux for that look)
@@ -670,7 +670,7 @@ def main():
         return 1
     if not DEMO:
         threading.Thread(target=sampler, daemon=True).start()
-    print("Wifi Dashboard ProMax%s: %s   (Ctrl+C to stop)" % (" (demo data)" if DEMO else "", url), flush=True)
+    print("Wifi ProMax%s: %s   (Ctrl+C to stop)" % (" (demo data)" if DEMO else "", url), flush=True)
     if "--open" in sys.argv:
         webbrowser.open(url)
     try:
