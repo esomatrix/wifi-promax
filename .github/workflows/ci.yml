@@ -25,3 +25,5 @@ jobs:
         run: node tests/test_web.js
       - name: Start the real dashboard for a few seconds
         run: python tests/smoke.py
+      - name: Build the downloads and start the one for this system
+        run: python tests/test_downloads.py
