@@ -2,7 +2,7 @@ window.WP_EN = function (L) { return {
   title: 'Wi-Fi check', language: 'Language',
   h: 'Is it your Wi-Fi or your provider?', lead: 'Two short tests, about one minute in all. Nothing to install.',
   needs: 'Connect to your Wi-Fi first. On a phone, turn mobile data off.', needsCell: 'You seem to be on mobile data. Switch to Wi-Fi first.',
-  data: 'Uses up to 9 MB per test.', plan: 'What speed do you pay for? (you can skip this)', start: 'Start',
+  data: 'Uses up to 40 MB per test. On slower internet, less.', plan: 'What speed do you pay for? (you can skip this)', start: 'Start',
   step: function (n) { return 'Step ' + n + ' of 2'; },
   nearH: 'Stand next to your router', nearP: 'Keep this page open and press the button.', nearB: "I'm next to it",
   farH: 'Go back to where you usually sit', farP: 'Keep this page open, then press the button.', farB: "I'm there",

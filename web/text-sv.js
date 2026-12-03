@@ -2,7 +2,7 @@ window.WP_SV = function (L) { return {
   title: 'Wifi-test', language: 'Språk',
   h: 'Är det wifit eller operatören?', lead: 'Två korta tester, ungefär en minut totalt. Inget att installera.',
   needs: 'Anslut till ditt wifi först. Stäng av mobildata om du använder mobilen.', needsCell: 'Det ser ut som att du surfar på mobildata. Byt till wifi först.',
-  data: 'Drar högst 9 MB per test.', plan: 'Vilken hastighet betalar du för? (frivilligt)', start: 'Starta testet',
+  data: 'Drar högst 40 MB per test, mindre på långsammare internet.', plan: 'Vilken hastighet betalar du för? (frivilligt)', start: 'Starta testet',
   step: function (n) { return 'Steg ' + n + ' av 2'; },
   nearH: 'Ställ dig bredvid routern', nearP: 'Låt sidan vara öppen och tryck på knappen.', nearB: 'Jag står vid routern',
   farH: 'Gå dit där du brukar sitta', farP: 'Låt sidan vara öppen och tryck sedan på knappen.', farB: 'Jag är på plats',

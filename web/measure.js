@@ -5,9 +5,10 @@
 
   var HOST = 'https://speed.cloudflare.com/__down?bytes=';
   var PINGS = 12;                    // delay checks that count (2 more come first, to warm up the connection)
-  var PROBE = 600000;                // first small download, to choose a fair size for the real ones
-  var RUN_MIN = 400000, RUN_MAX = 4000000, RUN_SECONDS = 4, RUNS = 2;   // at most 0.6 + 2 x 4 = 8.6 MB
-  var CEILING = 90;                  // Mbps. Faster lines than this are beyond what so small a download can judge
+  var DOWN_MAX = 40000000;           // bytes. The most one test may download
+  var DOWN_SECONDS = 8;              // how long the download runs, if the data limit does not end it first
+  var SKIP_SECONDS = 2;              // the start does not count: many lines run faster for the first second or so
+  var CEILING = 90;                  // Mbps. Faster lines than this are beyond what so short a download can judge
   var PING_TIMEOUT = 5000, DOWN_TIMEOUT = 25000;
 
   // ---- plain sums, easy to test ----------------------------------------------------
@@ -22,9 +23,14 @@
     for (i = 1; i < list.length; i++) s += Math.abs(list[i] - list[i - 1]);
     return s / (list.length - 1);
   }
-  function runSize(mbps) {           // a download that takes about RUN_SECONDS, within the data limit
-    var bytes = (mbps || 0) * 1e6 / 8 * RUN_SECONDS;
-    return Math.round(Math.max(RUN_MIN, Math.min(RUN_MAX, bytes)));
+  /* The steady speed in Mbps. pieces: [milliseconds, bytes so far] for each piece that came in, oldest first.
+     end: when the download stopped. The start is left out, at most half of a download that ended early. */
+  function speedOf(pieces, end) {
+    if (pieces.length < 2) return null;
+    var t0 = pieces[0][0], from = t0 + Math.min(SKIP_SECONDS * 1000, (end - t0) / 2), i = 0;
+    while (i < pieces.length - 1 && pieces[i + 1][0] <= from) i++;
+    var last = pieces[pieces.length - 1], s = (end - pieces[i][0]) / 1000;
+    return s > 0.03 && last[1] > pieces[i][1] ? (last[1] - pieces[i][1]) * 8 / 1e6 / s : null;
   }
 
   /* near, far: {down (Mbps), ms, jitter} or {dead: true} when there was no connection there.
@@ -68,76 +74,76 @@
       function (e) { q.done(); throw e; });
   }
 
-  function downloadOnce(bytes, signal, onSpeed) {
+  /* One download of at most `bytes`, stopped after DOWN_SECONDS. Gives {mbps, got}. */
+  function download(bytes, signal, onSpeed) {
     var q = request(HOST + bytes + '&r=' + Math.random(), DOWN_TIMEOUT, signal);
-    var start = null, got = 0, first = 0;
-    var rate = function () { var s = (root.performance.now() - start) / 1000; return s > 0.03 ? (got - first) * 8 / 1e6 / s : null; };
+    var pieces = [], got = 0, stopTimer = null, ended = null, reader = null;
+    var finish = function () { clearTimeout(stopTimer); q.done(); };
     return q.go.then(function (r) {
-      if (!r.body || !r.body.getReader) {                 // very old browsers: time the whole download instead
-        start = root.performance.now();
-        return r.arrayBuffer().then(function (b) { got = b.byteLength; });
-      }
-      var reader = r.body.getReader();
+      reader = r.body.getReader();
       var pump = function () {
         return reader.read().then(function (step) {
-          if (step.done) return;
+          if (step.done || ended !== null) return;
           got += step.value.byteLength;
-          if (start === null) { start = root.performance.now(); first = got; }     // the clock starts at the first piece
-          else if (onSpeed) { var now = rate(); if (now) onSpeed(now); }
+          pieces.push([root.performance.now(), got]);
+          if (pieces.length === 1) {                       // the clock starts at the first piece
+            stopTimer = setTimeout(function () { ended = root.performance.now(); reader.cancel().catch(function () {}); }, DOWN_SECONDS * 1000);
+          } else if (onSpeed) {
+            var now = speedOf(pieces, root.performance.now());
+            if (now) onSpeed(now, (root.performance.now() - pieces[0][0]) / 1000 / DOWN_SECONDS);
+          }
           return pump();
         });
       };
       return pump();
     }).then(function () {
-      q.done();
-      if (got < bytes * 0.98) throw fail('failed');
-      return start === null ? null : rate();
-    }, function (e) { q.done(); throw e; });
+      finish();
+      if (ended === null) {
+        if (got < bytes * 0.98) throw fail('failed');
+        ended = root.performance.now();
+      }
+      var mbps = speedOf(pieces, ended);
+      if (!mbps) throw fail('failed');
+      return { mbps: mbps, got: got };
+    }, function (e) { finish(); e.got = got; throw e; });
   }
 
   /* One full check. onStep(name, fraction done, live speed or null). */
   function measure(opts) {
     var signal = opts && opts.signal, onStep = (opts && opts.onStep) || function () {};
-    var times = [], lost = 0, speeds = [];
+    var times = [], lost = 0;
     function stopped() { return signal && signal.aborted; }
     function pings(i) {
       if (stopped()) throw fail('stopped');
       if (i >= PINGS + 2) return null;
-      onStep('delay', 0.3 * i / (PINGS + 2), null);
+      onStep('delay', 0.25 * i / (PINGS + 2), null);
       return pingOnce(signal).then(function (ms) { if (i >= 2) times.push(ms); }, function (e) {
         if (e.code === 'busy') throw e;
         lost++;
         if (lost >= 4) throw fail('dead');
       }).then(function () { return pings(i + 1); });
     }
-    function runs(i, size) {
+    function speed(bytes, again) {
       if (stopped()) throw fail('stopped');
-      if (i >= RUNS) return null;
-      var base = 0.4 + 0.6 * i / RUNS;
-      onStep('speed', base, null);
-      return downloadOnce(size, signal, function (v) { onStep('speed', base + 0.3 / RUNS, v); })
-        .then(function (v) { if (v) speeds.push(v); }, function (e) { if (e.code === 'busy' || (i === RUNS - 1 && !speeds.length)) throw e; })
-        .then(function () { return runs(i + 1, size); });
+      onStep('speed', 0.25, null);
+      return download(bytes, signal, function (v, part) { onStep('speed', 0.25 + 0.75 * Math.min(1, part), v); })
+        .catch(function (e) {                                  // one more try, inside the same data limit
+          if (again || stopped() || e.code === 'busy' || bytes - (e.got || 0) < 1e6) throw e;
+          return speed(bytes - (e.got || 0), true);
+        });
     }
     return Promise.resolve().then(function () { return pings(0); }).then(function () {
-      onStep('speed', 0.32, null);
-      return downloadOnce(PROBE, signal, function (v) { onStep('speed', 0.35, v); });
-    }).then(function (v) {
-      return runs(0, runSize(v));              // the small first download only sets the size; it is too short to count
-    }).then(function () {
-      if (!speeds.length) throw fail('failed');
+      return speed(DOWN_MAX, false);
+    }).then(function (d) {
       onStep('done', 1, null);
-      return {
-        down: Math.round(Math.max.apply(null, speeds) * 10) / 10,     // the best run: short downloads only ever read too low
-        ms: Math.round(median(times)), jitter: Math.round(jitter(times)), lost: lost
-      };
+      return { down: Math.round(d.mbps * 10) / 10, ms: Math.round(median(times)), jitter: Math.round(jitter(times)), lost: lost };
     }).catch(function (e) {
       if (stopped()) throw fail('stopped');
       throw e.code ? e : fail('dead');           // a network error with no code means the connection went away
     });
   }
 
-  var api = { median: median, jitter: jitter, runSize: runSize, verdict: verdict, measure: measure, CEILING: CEILING };
+  var api = { median: median, jitter: jitter, speedOf: speedOf, verdict: verdict, measure: measure, CEILING: CEILING };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.WifiCheck = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
