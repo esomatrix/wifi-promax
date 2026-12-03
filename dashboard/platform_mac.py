@@ -79,8 +79,11 @@ def wifi_signal():
 
 # ---- networks in range ----------------------------------------------------------
 def scan_networks(here):
-    """Runs the small Swift helper next to this file. Needs Apple's command line tools."""
-    out = run(["/usr/bin/swift", os.path.join(here, "scan.swift")], timeout=60)
+    """Runs the small helper next to this file: the built one if it is there (the Mac app ships it),
+    otherwise the Swift source, which needs Apple's command line tools."""
+    helper = os.path.join(here, "wifi-scan")
+    command = [helper] if os.path.exists(helper) else ["/usr/bin/swift", os.path.join(here, "scan.swift")]
+    out = run(command, timeout=60)
     try:
         raw = json.loads(out.strip().split("\n")[-1])
         return {"current_channel": int(raw.get("current_channel") or 0), "current_name": None,

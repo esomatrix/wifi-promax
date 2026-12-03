@@ -4,6 +4,8 @@
 Usage:  python3 server.py [--open]      then open http://127.0.0.1:8765
         python3 server.py --demo        shows made-up data and measures nothing (=windows or =linux for that look)
         python3 server.py --no-memory   do not check anything while the page is closed
+        python3 server.py --app         for the Mac app: use any free port if the usual one is taken,
+                                        and stop when the app that started it goes away
 
 What it does while the page is open:
   - once a second, asks the router and 1.1.1.1 for a reply and times it (ping)
@@ -20,11 +22,14 @@ It changes no settings. It listens on 127.0.0.1 only. The speed test (about 10 M
 runs only when the button on the page is pressed. What it remembers stays in a
 folder on this computer (see util.data_dir).
 """
+import errno
+import http.client
 import ipaddress
 import json
 import os
 import re
 import shutil
+import signal
 import socket
 import statistics
 import sys
@@ -109,11 +114,13 @@ def group_networks(raw, now=None):
     return {"at": now or time.time(), "mine": mine, "channel": current, "sharing": sharing, "list": rows[:40]}
 
 
-def scan_job():
+def scan_job(net_id):
     try:
         raw = P.scan_networks(HERE)
         with S.lock:
-            if raw:
+            if S.net_id != net_id:
+                pass                    # the computer moved to another network meanwhile: this list is stale
+            elif raw:
                 S.networks, S.scan_error = group_networks(raw), None
             else:
                 S.scan_error = "failed"
@@ -131,7 +138,8 @@ def start_scan():
         if S.scan_running:
             return False
         S.scan_running, S.scan_error = True, None
-    threading.Thread(target=scan_job, daemon=True).start()
+        net_id = S.net_id
+    threading.Thread(target=scan_job, args=(net_id,), daemon=True).start()
     return True
 
 
@@ -205,7 +213,9 @@ def devices_job(info, net_id):
     try:
         found = find_devices(info, net_id)
         with S.lock:
-            if found:
+            if S.net_id != net_id:
+                pass                    # the computer moved to another network meanwhile: this list is stale
+            elif found:
                 S.devices, S.devices_error = found, None
             else:
                 S.devices_error = "failed"
@@ -325,9 +335,12 @@ def speed_test():
 
 def speedtest_job():
     try:
+        with S.lock:
+            net_id = S.net_id
         speed = speed_test()
         with S.lock:
             if speed:
+                speed["net"] = net_id               # a speed says something about this network only
                 S.speed, S.speed_error = speed, None
             else:
                 S.speed_error = "failed"
@@ -349,7 +362,7 @@ def load_state():
             d = json.load(f)
         sp = d.get("speed", d)                      # older files held only the speed result
         if sp and "down" in sp:
-            speed = {"down": float(sp["down"]), "up": float(sp["up"]), "at": float(sp["at"])}
+            speed = {"down": float(sp["down"]), "up": float(sp["up"]), "at": float(sp["at"]), "net": sp.get("net")}
         c = d.get("counters")
         # AirDrop readings older than an hour are not compared with new ones.
         if c and time.time() - float(d.get("counters_at", 0)) < 3600:
@@ -376,6 +389,7 @@ class State:
         self.samples = deque(maxlen=300)
         self.net = None                                 # gateway, interface, own address, local network
         self.net_id = None                              # the router's hardware address: tells networks apart
+        self.last_net_id = None                         # the last network this computer was on
         self.signal = None
         self.signal_at = 0.0
         self.airdrop = "unknown"
@@ -421,8 +435,32 @@ def refresh_net():
             mac = None
         net_id = mac if mac and MAC_ADDR.match(mac) else gateway
     with S.lock:
+        if net_id == gateway and S.net and S.net.get("gateway") == gateway and S.net_id:
+            net_id = S.net_id                           # the router did not give its address this once: same network
+        if net_id and S.last_net_id and net_id != S.last_net_id:
+            forget_network()
         S.net, S.net_id = info, net_id
+        S.last_net_id = net_id or S.last_net_id
     return gateway, net_id
+
+
+def forget_network():
+    """The computer moved to another network. Nothing measured on the old one may be shown,
+    or blamed, on the new one. Call with S.lock held. The speed result is kept with its network's
+    name on it (see speed_here), so it comes back if the computer does."""
+    S.samples.clear()
+    S.counters = {"on": [0, 0], "off": [0, 0]}
+    S.signal, S.signal_at = None, 0.0
+    S.networks, S.scanned_once = None, False
+    S.devices, S.devices_once = None, False
+    S.week, S.week_at = None, 0.0
+
+
+def speed_here(net_id):
+    """The last speed result, if it was measured on the network this computer is on now. Call with S.lock held."""
+    if not S.speed or not net_id or S.speed.get("net") != net_id:
+        return None
+    return {k: S.speed[k] for k in ("down", "up", "at")}
 
 
 def quiet_check():
@@ -434,6 +472,18 @@ def quiet_check():
         H.add(net_id, time.time(), ping_once(gateway))
         time.sleep(0.2)
     H.save()
+
+
+def start_lists():
+    """Starts the lists the page shows, one after the other: networks, devices, apps.
+    One that cannot start yet, because the one for the previous network is still running,
+    is tried again a second later."""
+    if not S.scanned_once:
+        S.scanned_once = start_scan()
+    elif not S.devices_once and not S.scan_running:
+        S.devices_once = start_devices()
+    elif S.devices_once and not S.apps_once and not S.devices_running:
+        S.apps_once = start_apps()
 
 
 def sampler():
@@ -481,15 +531,7 @@ def sampler():
                 signal_busy.set()
                 S.signal_at = t0
                 threading.Thread(target=refresh_signal, daemon=True).start()
-            if not S.scanned_once:
-                S.scanned_once = True
-                start_scan()
-            elif not S.devices_once and not S.scan_running:
-                S.devices_once = True
-                start_devices()
-            elif S.devices_once and not S.apps_once and not S.devices_running:
-                S.apps_once = True
-                start_apps()
+            start_lists()
             if t0 - saved_at > 30:
                 save_state()
                 H.save()
@@ -556,7 +598,7 @@ def snapshot():
         gateway = S.net["gateway"] if S.net else None
         net_id = S.net_id
         signal = dict(S.signal) if S.signal else None
-        speed = dict(S.speed) if S.speed else None
+        speed = speed_here(net_id)
         running, speed_error = S.speed_running, S.speed_error
         networks = {"last": S.networks, "running": S.scan_running, "error": S.scan_error}
         devices = {"last": json.loads(json.dumps(S.devices)) if S.devices else None,
@@ -568,11 +610,14 @@ def snapshot():
         week = week_insight(H.hours(net_id)) if net_id else week_insight({})
         with S.lock:
             S.week, S.week_at = week, now
-    answered = [s["gw"] for s in recent if s["gw"] is not None]
-    hiccups = sum(1 for s in recent if is_hiccup(s["gw"]))
-    lost = sum(1 for s in recent if s["gw"] is None)
-    last5 = recent[-5:]
-    if len(recent) < 5:
+    # Our own speed test, scan and device search disturb the Wi-Fi. Readings taken meanwhile stay on
+    # the chart but say nothing about the network, so the verdict is made from the calm ones only.
+    calm = [s for s in recent if not s["busy"]]
+    answered = [s["gw"] for s in calm if s["gw"] is not None]
+    hiccups = sum(1 for s in calm if is_hiccup(s["gw"]))
+    lost = sum(1 for s in calm if s["gw"] is None)
+    last5 = calm[-5:]
+    if len(calm) < 5:
         level = "starting"
     elif not gateway or all(s["gw"] is None and s["net"] is None for s in last5):
         level = "offline"
@@ -584,13 +629,13 @@ def snapshot():
         level = "hiccup"
     else:
         level = "rough"
-    net_ok = [s["net"] for s in recent if s["net"] is not None]
+    net_ok = [s["net"] for s in calm if s["net"] is not None]
     status = {
         "level": level,
         "seconds": len(recent),
         "hiccups": hiccups,
         "lost": lost,
-        "steady_pct": round(100.0 * (len(recent) - hiccups) / len(recent)) if recent else None,
+        "steady_pct": round(100.0 * (len(calm) - hiccups) / len(calm)) if calm else None,
         "typical_ms": round(statistics.median(answered), 1) if answered else None,
         "internet_ms": round(statistics.median(net_ok), 1) if net_ok else None,
     }
@@ -703,15 +748,52 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, "not found", "text/plain")
 
 
+def is_this_dashboard(port):
+    """True if the program that holds the port is another copy of this dashboard."""
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=3)
+    try:
+        conn.request("GET", "/")
+        return (conn.getresponse().getheader("Server") or "").startswith(Handler.server_version)
+    except (OSError, http.client.HTTPException):
+        return False
+    finally:
+        conn.close()
+
+
+def stop_with(parent):
+    """Stops this program when the app that started it is gone, however that happened."""
+    while os.getppid() == parent:
+        time.sleep(1)
+    os._exit(0)
+
+
+def stop(*_):
+    raise KeyboardInterrupt             # leaves serve_forever the same way Ctrl+C does, so the state is saved
+
+
 def main():
+    global PORT
+    from_app = "--app" in sys.argv
     url = "http://127.0.0.1:%d/" % PORT
     try:
         httpd = Server(("127.0.0.1", PORT), Handler)
-    except OSError:
-        print("Port %d is busy. The dashboard is probably already running: %s" % (PORT, url))
-        if "--open" in sys.argv:
-            webbrowser.open(url)
-        return 1
+    except OSError as e:
+        taken = e.errno == errno.EADDRINUSE
+        if taken and from_app:
+            httpd = Server(("127.0.0.1", 0), Handler)       # the app shows whatever address is printed below
+            PORT = httpd.server_address[1]
+            url = "http://127.0.0.1:%d/" % PORT
+        elif taken and is_this_dashboard(PORT):
+            print("Wifi ProMax is already running: %s" % url)
+            if "--open" in sys.argv:
+                webbrowser.open(url)
+            return 0
+        else:
+            print("Wifi ProMax could not start on port %d: %s" % (PORT, "another program is using it." if taken else e))
+            return 1
+    signal.signal(signal.SIGTERM, stop)
+    if from_app:
+        threading.Thread(target=stop_with, args=(os.getppid(),), daemon=True).start()
     if not DEMO:
         threading.Thread(target=sampler, daemon=True).start()
     print("Wifi ProMax%s: %s   (Ctrl+C to stop)" % (" (demo data)" if DEMO else "", url), flush=True)

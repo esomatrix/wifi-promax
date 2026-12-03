@@ -1143,6 +1143,10 @@
     btn.textContent = dv.running ? t('looking') : t('findAgain');
     if (!cur) {
       sum.textContent = dv.running ? t('lookingLong') : dv.error ? t('devFailed') : t('notChecked');
+      if (devsKey !== 'none') {                          // the service dropped the list: another network
+        clear($('devs')); clear($('devsRest')); $('moreDevs').hidden = true;
+        editing = null; devsKey = 'none';
+      }
       return;
     }
     var others = cur.list.filter(function (d) { return d.kind === 'device'; });
