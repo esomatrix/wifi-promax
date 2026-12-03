@@ -39,14 +39,15 @@
   function verdict(near, far, plan) {
     if (!near || near.dead) return 'no_internet';
     var expected = plan ? Math.min(plan * 0.6, CEILING) : 10;
-    var nearSlow = near.down < expected || near.ms > 250;
+    var nearSlow = near.down < expected;
+    var late = near.ms > 250 && !!far && !far.dead && far.ms > 250;       // in both spots: one late moment is no proof
     var farSlow = !far || far.dead || far.down < near.down * 0.5 && far.down < CEILING ||
                   far.ms - near.ms > 60 || far.jitter - near.jitter > 60;
     if (far && !far.dead && far.down > near.down * 2 && nearSlow) return 'unclear';   // the far spot beat the near one: something changed in between
     if (nearSlow && farSlow) return 'both';
     if (nearSlow) return plan ? 'provider' : 'provider_or_plan';
-    if (farSlow) return far && far.dead ? 'wifi_dead' : 'wifi';
-    return 'good';
+    if (farSlow) return !far || far.dead ? 'wifi_dead' : late ? 'late_wifi' : 'wifi';
+    return late ? 'late' : 'good';
   }
 
   // ---- measuring ---------------------------------------------------------------------
