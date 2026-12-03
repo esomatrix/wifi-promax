@@ -1,8 +1,13 @@
 name: tests
 
+# GitHub's free Macs are often all taken, which cancels the job and emails an error. So a push is checked
+# on Windows and Linux, and the Mac joins in for pull requests and when started by hand.
 on:
   push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/*.html", "docs/*.png"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,11 +17,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
+        os: ${{ fromJSON(github.event_name == 'push' && '["windows-latest", "ubuntu-latest"]' || '["macos-latest", "windows-latest", "ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.x"
       - name: Unit tests
@@ -29,3 +34,13 @@ jobs:
         run: python tests/test_downloads.py
       - name: The app list sees a download of known speed
         run: python tests/check_apps.py
+      - name: The start line on the page works
+        if: runner.os != 'Windows'
+        env:
+          WIFITUNER_DASH_HOME: ${{ runner.temp }}/Wifi ProMax
+          WIFITUNER_DASH_PORT: "8794"
+          BROWSER: "true"
+        run: |
+          sh < docs/start.sh &
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8794/ | grep -q "Wifi ProMax" && exit 0; sleep 1; done
+          exit 1
