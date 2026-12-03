@@ -26,7 +26,7 @@ It answers these questions without any jargon:
 3. **Who is on my Wi-Fi?** Every device that answers. Give each one a name you recognise, and anything that joins later is marked **New device**.
 4. **When is it bad?** It remembers the last week and tells you which hours of the day are roughest.
 5. **What is around me?** The networks in range, with the ones that share your channel.
-6. **What is using my internet?** On a Mac, the apps that send and receive the most. Only for the Mac it runs on.
+6. **What is using my internet?** On a Mac and on Linux, the apps that send and receive the most. On Windows, the apps that are connected, without speeds. Only for the computer it runs on.
 
 It also draws **where the delay happens**: your computer, your router and the internet in a row, with moving dots that slow down on the slow part. Under that come signal, speed and delay, and a 60-second chart with one line for your router and one for the internet. On a Mac it runs a test that tells you whether AirDrop is causing the stalls.
 
@@ -102,7 +102,7 @@ It measures twice: next to the router, then where you usually sit. Comparing the
 | Dashboard on Windows | Starts and passes its tests on GitHub's Windows computers. **Not yet run on a home computer with Wi-Fi** |
 | Dashboard on Linux | Starts and passes its tests on GitHub's Linux computers. **Not yet run on a home computer with Wi-Fi** |
 | Download packages | Each one is built and started on its own system for every change. The trust warnings and the Python install on Windows are **not yet tried by a person** |
-| Apps using the internet (Mac only) | Tested on a real Mac against a download of known speed: 8.2 measured, about 8 expected. An app that closes during the 5 seconds is missed. **Not built for Windows and Linux yet** |
+| Apps using the internet | Every change is checked against a download limited to 8.2 Mbps on Mac, Windows and Linux. An app that closes during the check is missed. Linux also misses traffic that is not TCP, such as many video calls. Windows shows connections, not speeds. It works without administrator permission |
 | Web check | Tested in a desktop browser at phone size. Runs on a public host. **Not yet run on a real phone** |
 | Arabic and Swedish | Checked on screen by the tool that wrote them. **Not yet reviewed by native-speaking editors** |
 
@@ -126,12 +126,17 @@ node tests/test_web.js
 python3 tests/test_downloads.py
 ```
 
-The first checks the text readers and decisions. The second starts the real dashboard for a few seconds and checks that it answers. The third checks the web page's sums and decisions. The fourth builds the download packages and starts the one for your system. All four run on macOS, Windows and Linux for every change, through GitHub Actions.
+```bash
+python3 tests/check_apps.py
+```
+
+The first checks the text readers and decisions. The second starts the real dashboard for a few seconds and checks that it answers. The third checks the web page's sums and decisions. The fourth builds the download packages and starts the one for your system. The fifth downloads 10 MB at a known speed and checks that the app list sees it. All five run on macOS, Windows and Linux for every change, through GitHub Actions.
 
 ```
 dashboard/                  the live dashboard
   server.py                 measuring service and local web page
   advice.py                 picks the one thing to do
+  apps.py                   which apps use the internet
   memory.py                 the week's history and the names you give devices
   platform_mac.py           how to read things on macOS (also _win and _linux)
   dashboard.html            the page, in English, Arabic and Swedish
