@@ -7,3 +7,5 @@ tweaks-log.txt
 TUNE-UP-REPORT.md
 # packages made by downloads/build.py
 dist/
+# what mac/build.sh downloads and makes on the way
+build/
