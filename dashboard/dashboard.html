@@ -699,132 +699,132 @@
   };
   var SV = {
     title: 'Wifi-status', live: 'Live', demo: 'Demodata', paused: 'Pausad', connecting: 'Ansluter',
-    adviceLabel: 'Gör så här nu', rightNow: 'Just nu', steady: 'stabilt',
+    adviceLabel: 'Gör så här', rightNow: 'Just nu', steady: 'stabilt',
     rightNowOn: 'Just nu på ',
-    w_starting: 'Startar', w_smooth: 'Stabilt', w_hiccup: 'Hackar', w_rough: 'Ostabilt', w_offline: 'Offline', w_no_internet: 'Inget internet', w_paused: 'Pausad',
-    l_starting: 'Gör de första mätningarna. Cirka 5 sekunder.',
+    w_starting: 'Startar', w_smooth: 'Stabilt', w_hiccup: 'Hackar', w_rough: 'Ostabilt', w_offline: 'Ingen anslutning', w_no_internet: 'Inget internet', w_paused: 'Pausad',
+    l_starting: 'Gör de första mätningarna. Det tar ungefär 5 sekunder.',
     l_smooth: 'Ditt wifi svarar snabbt och jämnt.',
-    l_hiccup: 'Ditt wifi är snabbt, men stannar upp en bråkdels sekund då och då. Det märks i videosamtal och spel, inte när du surfar.',
-    l_rough: 'Ditt wifi stannar upp hela tiden. Samtal och video kommer att hacka.',
-    l_offline: 'Den här datorn är inte ansluten till en router. Kontrollera att wifi är på.',
-    l_no_internet: 'Wifi fungerar, men internet bakom routern svarar inte.',
-    l_paused: 'Mätningen har stannat. Starta panelen igen för att fortsätta.',
+    l_hiccup: 'Ditt wifi är snabbt men hackar till då och då. Det märks i videosamtal och spel, men inte när du surfar.',
+    l_rough: 'Ditt wifi hackar hela tiden. Det märks i både samtal och video.',
+    l_offline: 'Datorn är inte ansluten till någon router. Kontrollera att wifi är på.',
+    l_no_internet: 'Wifit fungerar, men du har inget internet.',
+    l_paused: 'Mätningen har stannat. Starta Wifi ProMax igen för att fortsätta.',
     count: function (v) {
       return v.n === 0 ? 'Inga hack de senaste ' + v.s + ' sekunderna.'
         : v.n + ' hack de senaste ' + v.s + ' sekunderna' + (v.lost ? ', varav ' + v.lost + ' helt utan svar.' : '.');
     },
     signal: 'Signal', sig_strong: 'Stark', sig_good: 'Bra', sig_weak: 'Svag', sig_poor: 'Mycket svag',
-    sigDbm: function (v) { return minus(v.v) + ' dBm' + (v.band ? ' på ' + v.band : '') + '. Närmare 0 är starkare.'; },
-    sigPct: function (v) { return v.v + ' %' + (v.band ? ' på ' + v.band : '') + '. Närmare 100 är starkare.'; },
+    sigDbm: function (v) { return minus(v.v) + ' dBm' + (v.band ? ' på ' + v.band : '') + '. Ju närmare 0, desto starkare.'; },
+    sigPct: function (v) { return v.v + ' %' + (v.band ? ' på ' + v.band : '') + '. Ju närmare 100, desto starkare.'; },
     sigReading: 'Läser av signalen.', sigOff: 'Wifi är inte anslutet.',
-    speed: 'Hastighet', testSpeed: 'Testa hastigheten', testing: 'Testar', speedNote: 'Använder cirka 10 MB. Tar 20 sekunder.',
-    speedRunning: 'Cirka 20 sekunder. Diagrammet kan hoppa under testet.',
+    speed: 'Hastighet', testSpeed: 'Testa hastigheten', testing: 'Testar', speedNote: 'Drar cirka 10 MB och tar 20 sekunder.',
+    speedRunning: 'Tar ungefär 20 sekunder. Diagrammet kan hoppa under tiden.',
     mbps: function (v) { return v.v + ' Mbit/s'; },
-    use4k: 'Räcker för 4K-video.', useHd: 'Räcker för HD-video och samtal.', useSlow: 'Långsamt för video.',
+    use4k: 'Räcker för film i 4K.', useHd: 'Räcker för film i HD och videosamtal.', useSlow: 'Långsamt för video.',
     speedSub: function (v) { return v.use + ' Uppladdning ' + v.up + ' Mbit/s. Testat ' + v.time + '.'; },
     notTested: 'Inte testat än.', speedFailed: 'Testet misslyckades. Försök igen.',
-    delay: 'Normal fördröjning', ms: function (v) { return v.v + ' ms'; },
+    delay: 'Normal svarstid', ms: function (v) { return v.v + ' ms'; },
     quick: 'Snabbt.', bitSlow: 'Lite långsamt.', slow: 'Långsamt.',
-    delaySub: function (v) { return v.q + ' Så lång tid tar det för routern att svara. Under 30 är utmärkt.' + (v.net != null ? ' Internet: ' + v.net + ' ms.' : ''); },
-    waiting: 'Väntar på mätvärden.',
-    netsTitle: 'Wifi-nätverk omkring dig', scanNote: 'Tar 5 sekunder. Orsakar ett hack.', scanAgain: 'Sök igen', scanning: 'Söker',
-    scanningLong: 'Söker. Cirka 5 sekunder.', notScanned: 'Ingen sökning gjord än.',
-    scanFailed: 'Sökningen fungerade inte. Tryck på Sök igen.',
-    scanFailed_windows: 'Windows tillät inte sökningen. Slå på Platstjänster i Inställningar och tryck sedan på Sök igen.',
-    scanFailed_linux: 'Sökningen kräver NetworkManager (verktyget nmcli). Utan det förblir listan tom.',
+    delaySub: function (v) { return v.q + ' Så lång tid tar det för routern att svara. Under 30 är riktigt bra.' + (v.net != null ? ' Internet: ' + v.net + ' ms.' : ''); },
+    waiting: 'Väntar på mätningar.',
+    netsTitle: 'Wifi-nätverk i närheten', scanNote: 'Tar 5 sekunder. Wifit hackar till en gång.', scanAgain: 'Sök igen', scanning: 'Söker',
+    scanningLong: 'Söker. Det tar ungefär 5 sekunder.', notScanned: 'Ingen sökning gjord än.',
+    scanFailed: 'Sökningen fungerade inte. Klicka på Sök igen.',
+    scanFailed_windows: 'Windows tillät inte sökningen. Slå på platstjänster i Inställningar och klicka sedan på Sök igen.',
+    scanFailed_linux: 'Sökningen kräver NetworkManager (nmcli). Utan det förblir listan tom.',
     netSummary: function (v) {
-      return (v.mine ? '' : 'Det gick inte att avgöra vilket nätverk som är ditt. ') +
+      return (v.mine ? '' : 'Det gick inte att se vilket nätverk som är ditt. ') +
         (v.others === 0 ? 'Inga andra nätverk inom räckhåll.' : v.others + (v.others === 1 ? ' annat nätverk' : ' andra nätverk') + ' inom räckhåll.') + ' ' +
-        (v.sharing === 0 ? 'Inget av dem delar din kanal, vilket är bra.' : v.sharing + ' av dem delar din kanal och kan göra ditt wifi lite långsammare.') +
-        ' Sökt ' + v.time + '.';
+        (v.sharing === 0 ? 'Inget av dem ligger på samma kanal som ditt, och det är bra.' : v.sharing + ' av dem ligger på samma kanal som ditt och kan göra det lite långsammare.') +
+        ' Senaste sökning ' + v.time + '.';
     },
     yours: 'Ditt', hiddenNet: 'Dolt nätverk (utan namn)',
-    netMeta: function (v) { return v.bands.join(' och ') + (v.channels.length ? ', kanal ' + v.channels.join(', ') : '') + (v.shares ? '. Delar din kanal.' : ''); },
+    netMeta: function (v) { return v.bands.join(' och ') + (v.channels.length ? ', kanal ' + v.channels.join(', ') : '') + (v.shares ? '. Samma kanal som ditt.' : ''); },
     showMore: function (v) { return 'Visa ' + v.n + ' till'; },
-    devTitle: 'Enheter på ditt wifi', devNote: 'Tar 5 sekunder.', findAgain: 'Leta igen', looking: 'Letar',
-    lookingLong: 'Letar efter enheter. Cirka 5 sekunder.', notChecked: 'Inte kontrollerat än.',
-    devFailed: 'Det gick inte att leta efter enheter. Tryck på Leta igen.',
+    devTitle: 'Uppkopplade enheter', devNote: 'Tar 5 sekunder.', findAgain: 'Sök igen', looking: 'Söker',
+    lookingLong: 'Söker efter enheter. Det tar ungefär 5 sekunder.', notChecked: 'Ingen sökning gjord än.',
+    devFailed: 'Det gick inte att söka efter enheter. Klicka på Sök igen.',
     devSummary: function (v) {
-      var s = v.others === 0 ? 'Inga andra enheter svarade.' : v.others + (v.others === 1 ? ' annan enhet' : ' andra enheter') + ' utöver den här datorn och routern.';
-      if (v.fresh) s += ' ' + v.fresh + (v.fresh === 1 ? ' ny' : ' nya') + ' sedan första kontrollen.';
+      var s = v.others === 0 ? 'Inga andra enheter svarade.' : v.others + (v.others === 1 ? ' annan enhet' : ' andra enheter') + ' utöver datorn och routern.';
+      if (v.fresh) s += ' ' + v.fresh + (v.fresh === 1 ? ' ny' : ' nya') + ' sedan första sökningen.';
       else if (v.unnamed) s += ' ' + v.unnamed + ' har inget namn än.';
-      else if (v.others) s += ' Du har gett alla ett namn.';
-      return s + ' Kontrollerat ' + v.time + '.';
+      else if (v.others) s += ' Alla har fått ett namn.';
+      return s + ' Senaste sökning ' + v.time + '.';
     },
-    devFoot: 'Visar enheter som har svarat de senaste minuterna. En mobil i viloläge kan saknas. En mobil som byter sin dolda identitet visas som ny igen.',
+    devFoot: 'Här visas enheter som har svarat de senaste minuterna. En mobil i viloläge kan saknas. En mobil som byter sin dolda identitet visas som ny igen.',
     this_mac: 'Den här Macen', this_pc: 'Den här datorn', router: 'Router', yourRouter: 'Din router',
-    unnamedPhone: 'Mobil, surfplatta eller bärbar dator utan namn', unnamedDev: 'Enhet utan namn', newDevice: 'Ny enhet',
-    nameIt: 'Ge namn', rename: 'Byt namn', save: 'Spara', cancel: 'Avbryt', nameHint: 'Till exempel: Mammas mobil',
+    unnamedPhone: 'Mobil, surfplatta eller laptop utan namn', unnamedDev: 'Enhet utan namn', newDevice: 'Ny enhet',
+    nameIt: 'Döp enheten', rename: 'Byt namn', save: 'Spara', cancel: 'Avbryt', nameHint: 'Till exempel Mammas mobil',
     devMeta: function (v) {
       return 'Adress ' + v.ip + (v.auto ? '. Kallar sig ' + v.auto : '') + (v.hides ? '. Döljer sin identitet, vilket är normalt för mobiler.' : '');
     },
-    chartTitle: 'Fördröjning de senaste 60 sekunderna',
-    chartHint: 'Lågt och jämnt är bra. Om bara internetlinjen hoppar är det leverantören som är långsam. Om båda hoppar är det ditt wifi.',
-    keyHiccup: 'Hack (långsamt svar från routern)', keyLost: 'Inget svar', showNumbers: 'Visa siffrorna', thAgo: 'Sekunder sedan',
+    chartTitle: 'Svarstid de senaste 60 sekunderna',
+    chartHint: 'Lågt och jämnt är bra. Hoppar bara internetlinjen är det hos operatören det går långsamt. Hoppar båda är det wifit.',
+    keyHiccup: 'Hack (routern svarar långsamt)', keyLost: 'Inget svar', showNumbers: 'Visa siffrorna', thAgo: 'Sekunder sedan',
     axisAgo: function (v) { return v.n + ' s sedan'; }, axisMid: function (v) { return v.n + ' s'; }, axisNow: 'nu',
     reading: function (v) { return v.ms == null ? 'inget svar' : v.ms + ' ms' + (v.hic ? ' (hack)' : ''); },
     tip: function (v) { return v.ago + ' s sedan: router ' + v.reading + ', internet ' + v.internet; },
-    weekTitle: 'Din vecka', weekHint: 'En vanlig dag på det här nätverket, timme för timme. Högre staplar betyder fler hack.',
-    weekLearning: function (v) { return 'Lär sig fortfarande. ' + v.h + (v.h === 1 ? ' timme' : ' timmar') + ' sparade hittills. Låt panelen vara igång och titta igen i morgon.'; },
-    weekBad: function (v) { return 'Det är oftast sämst mellan ' + hh(v.start) + ' och ' + hh(v.end) + '. Baserat på ' + v.days + (v.days === 1 ? ' dag' : ' dagar') + '.'; },
-    weekSteady: function (v) { return 'Ingen dålig tid på dygnet hittad. Baserat på ' + v.h + (v.h === 1 ? ' timme' : ' timmar') + ' under ' + v.days + (v.days === 1 ? ' dag' : ' dagar') + '.'; },
-    weekNoteOn: 'Panelen minns bara medan programmet är igång. När sidan är stängd kontrollerar den en gång i minuten.',
-    weekNoteOff: 'Bakgrundskontroller är avstängda, så panelen minns bara medan sidan är öppen.',
-    keyRough: 'Dålig timme', keyNoData: 'Inga mätvärden', thHour: 'Timme', thStalls: 'Hackande kontroller av 100',
-    weekReading: function (v) { return v.share == null ? 'inga mätvärden' : v.pct + ' av 100 kontroller hackade'; },
+    weekTitle: 'Din vecka', weekHint: 'En vanlig dag på det här nätverket, timme för timme. Ju högre stapel, desto fler hack.',
+    weekLearning: function (v) { return 'Samlar fortfarande in. ' + v.h + (v.h === 1 ? ' timme sparad' : ' timmar sparade') + ' hittills. Låt Wifi ProMax vara igång och titta igen i morgon.'; },
+    weekBad: function (v) { return 'Det är oftast sämst mellan ' + hh(v.start) + ' och ' + hh(v.end) + '. Baseras på ' + v.days + (v.days === 1 ? ' dag' : ' dagar') + '.'; },
+    weekSteady: function (v) { return 'Ingen tid på dygnet sticker ut. Baseras på ' + v.h + (v.h === 1 ? ' timme' : ' timmar') + ' under ' + v.days + (v.days === 1 ? ' dag' : ' dagar') + '.'; },
+    weekNoteOn: 'Historiken sparas bara när programmet är igång. När sidan är stängd görs en kontroll i minuten.',
+    weekNoteOff: 'Kontroller i bakgrunden är avstängda, så historiken sparas bara när sidan är öppen.',
+    keyRough: 'Dålig timme', keyNoData: 'Inga mätningar', thHour: 'Timme', thStalls: 'Hack per 100 kontroller',
+    weekReading: function (v) { return v.share == null ? 'inga mätningar' : 'hack i ' + v.pct + ' av 100 kontroller'; },
     weekTip: function (v) { return hh(v.hour) + ' till ' + hh(v.hour + 1) + ': ' + v.reading; },
-    airTitle: 'Test: orsakar AirDrop hacken?',
-    airPill: function (v) { return 'AirDrop-radio: ' + (v.state === 'on' ? 'på' : v.state === 'off' ? 'av' : 'okänt'); },
+    airTitle: 'Test: är det AirDrop som får wifit att hacka?',
+    airPill: function (v) { return 'AirDrop: ' + (v.state === 'on' ? 'på' : v.state === 'off' ? 'av' : 'okänt'); },
     withOn: 'Med AirDrop på', withOff: 'Med AirDrop av', notMeasured: 'Inte mätt än.',
     perMin: function (v) { return v.v + ' per minut'; },
     span: function (v) { return v.s < 60 ? v.s + ' s' : Math.floor(v.s / 60) + ' min ' + (v.s % 60) + ' s'; },
     boxSub: function (v) { return v.h + ' hack på ' + v.span + (v.now ? '. Mäter nu.' : '.'); },
-    v_cause: function (v) { return 'Svar: AirDrop är orsaken. Hacken minskade från ' + v.on + ' till ' + v.off + ' per minut när det var av.'; },
-    v_not_cause: function (v) { return 'Svar: AirDrop är inte orsaken. Hacken var ungefär lika många (' + v.on + ' med det på, ' + v.off + ' med det av). Du kan slå på det igen.'; },
-    v_unclear: function (v) { return 'Inte tydligt än (' + v.on + ' med det på, ' + v.off + ' med det av). Låt sidan vara öppen några minuter till.'; },
+    v_cause: function (v) { return 'Svar: Det är AirDrop. Utan AirDrop minskade hacken från ' + v.on + ' till ' + v.off + ' per minut.'; },
+    v_not_cause: function (v) { return 'Svar: Det är inte AirDrop. Det hackade ungefär lika mycket med (' + v.on + ') som utan (' + v.off + '). Du kan slå på det igen.'; },
+    v_unclear: function (v) { return 'Det går inte att säga än (' + v.on + ' med AirDrop, ' + v.off + ' utan). Låt sidan vara öppen några minuter till.'; },
     v_calm: 'Nästan inga hack med AirDrop på, så det finns inget att testa just nu.',
     v_step1: function (v) { return 'Steg 1 av 2: mäter med AirDrop på. ' + v.left + ' sekunder kvar. Du behöver inte göra något än.'; },
-    v_step1done: 'Steg 1 av 2 klart. Stäng nu av AirDrop: följ de 3 stegen nedan.',
-    v_backon: function (v) { return 'AirDrop slog på sig själv igen. Stäng av det igen för att bli klar (' + v.left + ' sekunder behövs till).'; },
-    v_step2: function (v) { return 'Steg 2 av 2: mäter med AirDrop av. ' + v.left + ' sekunder kvar. Vänta bara.'; },
-    v_offdone: function (v) { return 'Mätningen med AirDrop av är klar. Slå på AirDrop igen för att bli klar (' + v.left + ' sekunder behövs till med det på).'; },
-    v_unknown: 'Den här Macen visar inte sin AirDrop-radio, så testet går inte att göra.',
-    step1: 'Öppna appen Terminal.', step2: 'Klistra in det här och tryck på Retur.',
-    step3: 'Skriv ditt Mac-lösenord och tryck på Retur. Inget syns medan du skriver. Titta sedan på det här kortet i 2 minuter.',
-    backOn: 'Så slår du på AirDrop igen: starta om Macen, eller klistra in det här i Terminal.',
+    v_step1done: 'Steg 1 av 2 är klart. Stäng nu av AirDrop med de tre stegen här nedanför.',
+    v_backon: function (v) { return 'AirDrop slogs på igen av sig självt. Stäng av det en gång till för att bli klar (' + v.left + ' sekunder kvar).'; },
+    v_step2: function (v) { return 'Steg 2 av 2: mäter med AirDrop av. ' + v.left + ' sekunder kvar. Det är bara att vänta.'; },
+    v_offdone: function (v) { return 'Mätningen utan AirDrop är klar. Slå på AirDrop igen för att bli helt klar (' + v.left + ' sekunder kvar med det på).'; },
+    v_unknown: 'Den här Macen visar inte om AirDrop är på, så testet går inte att göra.',
+    step1: 'Öppna appen Terminal.', step2: 'Klistra in det här och tryck på returtangenten.',
+    step3: 'Skriv lösenordet till din Mac och tryck på returtangenten. Det syns inte när du skriver. Håll sedan koll på den här rutan i 2 minuter.',
+    backOn: 'Så slår du på AirDrop igen: starta om Macen eller klistra in det här i Terminal.',
     copy: 'Kopiera', copied: 'Kopierat',
     footer: 'Wifi ProMax',
-    hopsTitle: 'Var fördröjningen uppstår', hopsHint: 'Varje prick är ett meddelande på väg ut. Prickarna rör sig långsammare där fördröjningen är längre.',
-    hopsKey: 'Grönt är bra, gult är långsamt, rött är mycket långsamt.',
+    hopsTitle: 'Var går det långsamt?', hopsHint: 'Varje prick är ett meddelande på väg ut. Prickarna rör sig långsammare där svarstiden är längre.',
+    hopsKey: 'Grönt är bra, gult är långsamt och rött är mycket långsamt.',
     hopWifi: 'Wifi', hopInternet: 'Internet', nodeInternet: 'Internet', hopNoAnswer: 'inget svar',
     tone_good: 'bra', tone_warn: 'långsamt', tone_bad: 'mycket långsamt', tone_idle: '',
-    subSignal: function (v) { return 'Signal: ' + v.word.toLowerCase(); },
+    subSignal: function (v) { return v.word + ' signal'; },
     subSpeed: function (v) { return 'Nedladdning ' + v.v + ' Mbit/s'; },
     subDevices: function (v) { return v.n + (v.n === 1 ? ' annan enhet' : ' andra enheter') + (v.fresh ? ', ' + v.fresh + (v.fresh === 1 ? ' ny' : ' nya') : ''); },
     keyRouter: 'Till routern', keyInternet: 'Till internet', lineRouter: 'Router', lineInternet: 'Internet', langGroup: 'Språk',
-    a_starting_t: 'Förbereder', a_starting: 'Gör de första mätningarna. Rådet visas om några sekunder.',
-    a_paused_t: 'Starta panelen igen', a_paused: 'Mätningen har stannat, så det finns inget att gå på.',
-    a_offline_t: 'Anslut till ditt wifi igen', a_offline: 'Den här datorn är inte ansluten till en router. Slå på wifi och välj ditt nätverk.',
+    a_starting_t: 'Förbereder', a_starting: 'Gör de första mätningarna. Du får ett tips om några sekunder.',
+    a_paused_t: 'Starta Wifi ProMax igen', a_paused: 'Mätningen har stannat, så det finns inget att gå på.',
+    a_offline_t: 'Anslut till ditt wifi igen', a_offline: 'Datorn är inte ansluten till någon router. Slå på wifi och välj ditt nätverk.',
     a_no_internet_t: 'Starta om routern',
-    a_no_internet: 'Ditt wifi fungerar, men internet bakom det svarar inte. Dra ur routerns sladd, vänta 30 sekunder och sätt i den igen. Om det fortfarande är nere efter 5 minuter, ring din internetleverantör.',
+    a_no_internet: 'Ditt wifi fungerar, men du har inget internet. Dra ut sladden till routern, vänta 30 sekunder och sätt i den igen. Fungerar det fortfarande inte efter 5 minuter? Ring din operatör.',
     a_weak_signal_t: 'Flytta dig närmare routern',
-    a_weak_signal: 'Signalen är svag, och det är det som orsakar hacken. Flytta dig närmare, eller ställ routern högre upp och en bit från väggar.',
-    a_airdrop_t: 'Stäng av AirDrop när du behöver en stabil anslutning',
-    a_airdrop: 'Testet längst ner på sidan visade att AirDrop orsakar de flesta hacken på den här Macen.',
+    a_weak_signal: 'Signalen är svag, och det är därför det hackar. Flytta dig närmare, eller ställ routern högre upp och en bit från väggarna.',
+    a_airdrop_t: 'Stäng av AirDrop när du behöver en stabil uppkoppling',
+    a_airdrop: 'Testet längst ner på sidan visade att det oftast är AirDrop som får wifit att hacka på den här Macen.',
     a_crowded_t: 'Starta om routern',
-    a_crowded: 'En grannes nätverk ligger på samma kanal som ditt, vilket kan orsaka de här hacken. När routern startas om väljer den ofta en lugnare kanal.',
+    a_crowded: 'Grannens nätverk ligger på samma kanal som ditt, och det kan vara därför det hackar. Efter en omstart väljer routern ofta en kanal med mindre trängsel.',
     a_stalls_t: 'Starta om routern',
-    a_stalls: function (v) { return 'Ditt wifi stannar upp en bråkdels sekund då och då. En omstart löser det ofta.' + (v.platform === 'mac' ? ' Om det kommer tillbaka, kör AirDrop-testet längst ner på sidan.' : ''); },
-    a_provider_slow_t: 'Ring din internetleverantör',
-    a_provider_slow: 'Ditt wifi fungerar bra. Det långsamma är din internetleverantör. Läs upp de här siffrorna för dem:',
+    a_stalls: function (v) { return 'Ditt wifi hackar till då och då. Det brukar hjälpa att starta om routern.' + (v.platform === 'mac' ? ' Kommer det tillbaka? Gör AirDrop-testet längst ner på sidan.' : ''); },
+    a_provider_slow_t: 'Ring din operatör',
+    a_provider_slow: 'Det är inget fel på ditt wifi. Det är hos operatören det går långsamt. Läs upp de här siffrorna för kundtjänst:',
     f_gw: function (v) { return 'Routern svarar på ' + v.v + ' ms'; },
     f_net: function (v) { return 'Internet svarar på ' + v.v + ' ms'; },
-    f_down: function (v) { return 'Nedladdningshastighet: ' + v.v + ' Mbit/s'; },
-    a_new_device_t: 'Kontrollera den nya enheten',
-    a_new_device: function (v) { return v.count + (v.count === 1 ? ' enhet har anslutit som inte fanns' : ' enheter har anslutit som inte fanns') + ' vid din första kontroll. Leta upp ' + (v.count === 1 ? 'den' : 'dem') + ' i enhetslistan och ge namn åt dem du känner igen. Om du inte känner igen en enhet, byt wifi-lösenord i routern.'; },
+    f_down: function (v) { return 'Nedladdning: ' + v.v + ' Mbit/s'; },
+    a_new_device_t: 'Kolla den nya enheten',
+    a_new_device: function (v) { return v.count + (v.count === 1 ? ' ny enhet har kopplat upp sig' : ' nya enheter har kopplat upp sig') + ' sedan din första sökning. Titta i listan över enheter och döp dem du känner igen. Känner du inte igen någon? Byt lösenord på wifit i routern.'; },
     a_bad_hours_t: 'Inget att göra just nu',
     a_bad_hours: function (v) { return 'Ditt wifi fungerar bra just nu. Det är oftast sämst mellan ' + hh(v.start) + ' och ' + hh(v.end) + '.'; },
-    a_all_good_t: 'Inget att göra', a_all_good: 'Både ditt wifi och ditt internet fungerar bra.'
+    a_all_good_t: 'Allt ser bra ut', a_all_good: 'Både wifit och internet fungerar som de ska.'
   };
   var STR = { en: EN, ar: AR, sv: SV };
 
@@ -832,8 +832,12 @@
     var s = STR[lang][key];
     if (s == null) s = EN[key];
     if (s == null) return key;
-    return typeof s === 'function' ? s(vars || {}) : s;
+    var out = typeof s === 'function' ? s(vars || {}) : s;
+    return lang === 'sv' && typeof out === 'string' ? swedishNumbers(out) : out;
   }
+  // Swedish writes 6,2 instead of 6.2. Network addresses, which have more than one dot, are left alone.
+  function swedishNumbers(text) { return text.replace(/(^|[^\d.])(\d+)\.(\d+)(?!\d|\.\d)/g, '$1$2,$3'); }
+  function percent(n) { return n + (lang === 'sv' ? '\u00A0%' : '%'); }
   function pickLang() {
     var q = /[?&]lang=(en|ar|sv)\b/.exec(location.search);
     if (q) return q[1];
@@ -934,7 +938,7 @@
     $('stateWord').textContent = t('w_' + level);
     $('stateLine').textContent = t('l_' + level);
     var pct = live && st.steady_pct != null ? st.steady_pct : null;
-    $('steady').textContent = pct == null ? '–' : pct + '%';
+    $('steady').textContent = pct == null ? '–' : percent(pct);
     $('arc').setAttribute('stroke-dasharray', (pct == null ? 0 : 377 * pct / 100).toFixed(1) + ' 377');
     $('stateCount').textContent = live ? t('count', { n: st.hiccups, s: st.seconds, lost: st.lost }) : '';
   }
@@ -1183,7 +1187,7 @@
     clear(chart);
     [0, ymax].forEach(function (v) {
       svg('line', { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: C.hair, 'stroke-width': 1 }, chart);
-      svg('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, chart).textContent = Math.round(v * 100) + '%';
+      svg('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, chart).textContent = percent(Math.round(v * 100));
     });
     [0, 6, 12, 18].forEach(function (h) {
       svg('text', { x: m.l + slot * h + 1, y: H - 4, 'text-anchor': 'start' }, chart).textContent = hh(h);
