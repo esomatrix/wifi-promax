@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wifi ProMax</title>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<style>
+  /* Layout: one quiet column. Big type first, a product picture after every claim, alternating sides on wide screens. */
+  :root {
+    --bg: #FFFFFF;
+    --band: #F5F5F7;
+    --ink: #1D1D1F;
+    --ink-2: #5E5E63;
+    --line: #D2D2D7;
+    --accent: #0A66D8;
+    --glass: rgba(255, 255, 255, 0.72);
+    --shadow: rgba(0, 0, 0, 0.18);
+    --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000; --band: #14191D; --ink: #F5F5F7; --ink-2: #A1A1A6; --line: #38383C;
+      --accent: #41C9FF; --glass: rgba(20, 25, 29, 0.72); --shadow: rgba(0, 0, 0, 0.6); color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #000000; --band: #14191D; --ink: #F5F5F7; --ink-2: #A1A1A6; --line: #38383C;
+    --accent: #41C9FF; --glass: rgba(20, 25, 29, 0.72); --shadow: rgba(0, 0, 0, 0.6); color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 1.0625rem; font-weight: 400; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+  h1, h2, h3, p, ul, figure { margin: 0; }
+  ul { padding: 0; list-style: none; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  img { display: block; width: 100%; height: auto; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+  .narrow { max-width: 720px; }
+
+  /* navigation: a thin sheet of glass that content scrolls under */
+  .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; }
+  .brand { font-weight: 600; font-size: 1.0625rem; letter-spacing: -0.01em; color: var(--ink); }
+  .nav ul { display: flex; gap: 24px; font-size: 0.875rem; margin-inline-start: auto; }
+  .nav ul a { color: var(--ink-2); display: inline-block; padding-block: 12px; transition: transform 100ms ease-out; }
+  .nav ul a:hover { color: var(--ink); text-decoration: none; }
+  .nav ul a:active { transform: scale(0.97); }
+
+  .langs { display: flex; gap: 4px; }
+  .langs button { font: inherit; font-size: 0.75rem; color: var(--ink-2); background: transparent; border: 1px solid transparent; border-radius: 999px; padding: 4px 12px; cursor: pointer; transition: transform 100ms ease-out; }
+  .langs button:hover { color: var(--ink); }
+  .langs button:active { transform: scale(0.97); }
+  .langs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .langs button[aria-pressed="true"] { color: var(--ink); border-color: var(--line); background: var(--band); }
+  section, header { scroll-margin-top: 64px; }
+
+  /* Arabic: no letter spacing (it breaks the joined letters) and roomier lines */
+  :root[lang="ar"] body { line-height: 1.8; }
+  :root[lang="ar"] .display, :root[lang="ar"] h2, :root[lang="ar"] h3, :root[lang="ar"] .eyebrow,
+  :root[lang="ar"] .card .tag, :root[lang="ar"] .version .when, :root[lang="ar"] thead th { letter-spacing: 0; }
+  :root[lang="ar"] .display { line-height: 1.3; }
+  :root[lang="ar"] h2 { line-height: 1.35; }
+  :root[lang="ar"] h3 { line-height: 1.5; }
+  :root[lang="ar"] .lead { line-height: 1.7; }
+
+  /* type */
+  .eyebrow { font-size: 1.3125rem; font-weight: 600; color: var(--accent); letter-spacing: -0.01em; }
+  .display { font-size: 4.5rem; font-size: clamp(2.75rem, 7vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; font-weight: 600; text-wrap: balance; }
+  h2 { font-size: 3rem; font-size: clamp(2rem, 4.6vw, 3rem); line-height: 1.08; letter-spacing: -0.025em; font-weight: 600; text-wrap: balance; }
+  h3 { font-size: 1.3125rem; line-height: 1.25; letter-spacing: -0.01em; font-weight: 600; }
+  .lead { font-size: 1.3125rem; line-height: 1.4; color: var(--ink-2); text-wrap: pretty; }
+  .body { color: var(--ink-2); max-width: 34rem; }
+  .small { font-size: 0.875rem; color: var(--ink-2); }
+
+  section { padding-block: 96px; }
+  .band { background: var(--band); }
+
+  /* hero */
+  .hero { padding-block: 72px 96px; text-align: center; }
+  .hero .stack { display: grid; gap: 16px; justify-items: center; }
+  .hero .lead { max-width: 40rem; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .chips li { font-size: 0.875rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+  .hero figure { margin-top: 48px; }
+
+  /* product pictures */
+  .shot { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 64px var(--shadow); background: #14191D; }
+  figcaption { font-size: 0.75rem; color: var(--ink-2); margin-top: 12px; text-align: center; }
+
+  /* feature rows */
+  .feature { display: grid; gap: 48px; }
+  .copy { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px 64px; align-items: end; }
+  .titles, .text { display: grid; gap: 12px; align-content: start; }
+
+  /* advice examples */
+  .head { display: grid; gap: 16px; text-align: center; justify-items: center; margin-bottom: 48px; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--bg); border-radius: 16px; padding: 24px; display: grid; gap: 8px; align-content: start; }
+  .card .tag { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+  .card p:last-child { color: var(--ink-2); }
+
+  /* languages */
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+  /* privacy */
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+  .facts li { border-top: 1px solid var(--line); padding-top: 16px; display: grid; gap: 8px; align-content: start; }
+  .facts p { color: var(--ink-2); font-size: 0.875rem; }
+
+  /* the story */
+  .tools .card { background: var(--band); }
+  .tools .card p { color: var(--ink-2); }
+  .versions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+  .version { background: var(--band); border-radius: 16px; padding: 32px; display: grid; gap: 16px; align-content: start; }
+  .band .version, .band .card { background: var(--bg); }
+  .version .when { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+  .version ul { display: grid; gap: 12px; color: var(--ink-2); }
+  .version li { padding-inline-start: 20px; position: relative; }
+  .version li::before { content: ""; position: absolute; inset-inline-start: 0; top: 0.6em; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+  .version.now li::before { background: var(--accent); }
+
+  .fixes { display: grid; gap: 32px; margin-top: 32px; max-width: 44rem; }
+  .fix { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; }
+  .fix svg { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-top: 4px; }
+  .fix p { color: var(--ink-2); margin-top: 4px; }
+  .fix .was { font-size: 0.875rem; }
+
+  .table { overflow-x: auto; margin-top: 32px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.875rem; }
+  th, td { text-align: start; padding: 12px 0; padding-inline-end: 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+  tbody th { font-weight: 600; width: 28%; }
+  td { color: var(--ink-2); }
+  td.now { color: var(--ink); }
+  .sub { margin-top: 64px; }
+
+  /* fine print */
+  .fine { padding-block: 48px; border-top: 1px solid var(--line); }
+  .fine ol { margin: 16px 0 0; padding-inline-start: 20px; display: grid; gap: 8px; font-size: 0.75rem; color: var(--ink-2); max-width: 48rem; }
+  .fine .credit { margin-top: 24px; font-size: 0.75rem; color: var(--ink-2); max-width: 48rem; }
+
+  @media (max-width: 820px) {
+    section { padding-block: 64px; }
+    .hero { padding-block: 48px 64px; }
+    .copy, .cards, .pair, .versions { grid-template-columns: minmax(0, 1fr); }
+    .feature, .pair, .versions { gap: 32px; }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .nav ul.links { display: none; }
+    .nav .wrap { flex-wrap: wrap; row-gap: 0; }
+  }
+  @media (prefers-reduced-transparency: reduce) { .nav { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  @media (prefers-contrast: more) { .nav { background: var(--bg); } :root { --ink-2: var(--ink); } }
+  @media (prefers-reduced-motion: reduce) { .nav ul a, .langs button { transition: none; } }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top">Wifi ProMax</a>
+    <ul class="links">
+      <li><a href="#features" data-i="n_features">Features</a></li>
+      <li class="wide"><a href="#privacy" data-i="n_privacy">Privacy</a></li>
+      <li><a href="#story" data-i="n_story">The story</a></li>
+      <li class="wide"><a href="#fine-print" data-i="n_fine">Fine print</a></li>
+    </ul>
+    <div class="langs" id="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+      <button type="button" data-lang="ar" lang="ar" aria-pressed="false">العربية</button>
+      <button type="button" data-lang="sv" lang="sv" aria-pressed="false">Svenska</button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="stack">
+      <p class="eyebrow">Wifi ProMax</p>
+      <h1 class="display" data-i="h_title">Finally understand your Wi-Fi.</h1>
+      <p class="lead" data-i="h_lead">One page that tells you whether your Wi-Fi is fine, what is slowing it down, and what to do next. In plain words. On your own computer.</p>
+      <ul class="chips" aria-label="Works on and speaks">
+        <li>Mac</li><li>Windows</li><li>Linux</li><li>English</li><li lang="ar">العربية</li><li lang="sv">Svenska</li>
+      </ul>
+    </div>
+    <figure>
+      <div class="shot"><img data-shot="hero" src="shot-hero.png" width="1920" height="916" alt="The Wifi ProMax dashboard. An advice box at the top says Restart your router. Below it, a ring shows 92 percent steady beside the word Hiccuping."></div>
+      <figcaption data-i="h_cap">Every picture on this page shows made-up demo data, not a real network.<sup>3</sup></figcaption>
+    </figure>
+  </div>
+</header>
+
+<section class="band" id="features">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-i="a_eyebrow">Advice</p>
+      <h2 data-i="a_h2">One answer. Right at the top.</h2>
+      <p class="lead narrow" data-i="a_lead">Wifi ProMax reads the numbers for you and turns them into one thing to do. No charts to decode first.</p>
+    </div>
+    <ul class="cards">
+      <li class="card"><p class="tag" data-i="a1_tag">When a neighbour crowds your channel</p><h3 data-i="a1_h">Restart your router</h3><p data-i="a1_p">A restart often lets the router pick a quieter channel.</p></li>
+      <li class="card"><p class="tag" data-i="a2_tag">When the signal is weak</p><h3 data-i="a2_h">Move closer to the router</h3><p data-i="a2_p">Or put the router higher up and away from walls.</p></li>
+      <li class="card"><p class="tag" data-i="a3_tag">When your Wi-Fi is fine</p><h3 data-i="a3_h">Call your internet provider</h3><p data-i="a3_p">It hands you the three numbers to read out to them.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap feature">
+    <div class="copy">
+      <div class="titles">
+      <p class="eyebrow" data-i="p_eyebrow">The path</p>
+      <h2 data-i="p_h2">See where the delay happens.</h2>
+      </div>
+      <div class="text">
+      <p class="body" data-i="p_b1">Your computer, your router and the internet, drawn in a row. Dots travel along each link and slow down where the wait is longer.</p>
+      <p class="body" data-i="p_b2">Green is healthy. Amber is slow. Red is very slow.</p>
+      </div>
+    </div>
+    <div class="shot"><img data-shot="path" src="shot-path.png" width="1920" height="814" alt="A row of three boxes: This Mac, Router, Internet. The Wi-Fi link reads 6 milliseconds, hiccuping, in amber. The internet link reads 12 milliseconds, healthy, in green. A fourth box under the router says 4 other devices, 1 new." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap feature">
+    <div class="copy">
+      <div class="titles">
+      <p class="eyebrow" data-i="d_eyebrow">Devices</p>
+      <h2 data-i="d_h2">Name what you know. Spot what you don't.</h2>
+      </div>
+      <div class="text">
+      <p class="body" data-i="d_b1">Every device that answers shows up in a list. Give each one a name you recognise, like "Mum's phone". Anything that joins later is marked New device.</p>
+      <p class="small" data-i="d_small">Wifi ProMax can't remove a device. If you see one you don't know, change your Wi-Fi password.</p>
+      </div>
+    </div>
+    <div class="shot"><img data-shot="devices" src="shot-devices.png" width="1920" height="1208" alt="A list of devices on the network. One unnamed phone carries a New device label and a Name it button. Others are named Mum's phone and TV." loading="lazy"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap feature">
+    <div class="copy">
+      <div class="titles">
+      <p class="eyebrow" data-i="m_eyebrow">Memory</p>
+      <h2 data-i="m_h2">It remembers your week.</h2>
+      </div>
+      <div class="text">
+      <p class="body" data-i="m_b1">Slow every evening? Wifi ProMax keeps the last seven days and shows which hours are roughest. So you know it isn't just you.<sup>4</sup></p>
+      </div>
+    </div>
+    <div class="shot"><img data-shot="week" src="shot-week.png" width="1920" height="884" alt="A bar chart of a typical day, hour by hour. Three tall amber bars stand out between 20:00 and 23:00. The finding above reads: it is usually roughest between 20:00 and 23:00." loading="lazy"></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap feature">
+    <div class="copy">
+      <div class="titles">
+      <p class="eyebrow" data-i="c_eyebrow">Two lines</p>
+      <h2 data-i="c_h2">Your Wi-Fi, or your provider?</h2>
+      </div>
+      <div class="text">
+      <p class="body" data-i="c_b1">One chart settles it. If only the internet line jumps, your provider is the slow part. If both lines jump together, it is your Wi-Fi.</p>
+      </div>
+    </div>
+    <div class="shot"><img data-shot="chart" src="shot-chart.png" width="1920" height="736" alt="A line chart of the last 60 seconds with two lines, one for the router and one for the internet. Both jump at the same three moments." loading="lazy"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-i="l_eyebrow">Languages</p>
+      <h2 data-i="l_h2">Speaks your language.</h2>
+      <p class="lead narrow" data-i="l_lead">English, Arabic and Swedish.<sup>2</sup> Arabic turns the whole page right to left, the way it should read.</p>
+    </div>
+    <div class="pair">
+      <div class="shot"><img data-pair="0" src="shot-arabic.png" width="1920" height="1006" alt="The dashboard in Arabic, laid out right to left." loading="lazy"></div>
+      <div class="shot"><img data-pair="1" src="shot-swedish.png" width="1920" height="916" alt="The dashboard in Swedish." loading="lazy"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="privacy">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-i="v_eyebrow">Privacy</p>
+      <h2 data-i="v_h2">Yours. And only yours.</h2>
+    </div>
+    <ul class="facts">
+      <li><h3 data-i="v1_h">Runs on your computer</h3><p data-i="v1_p">The page opens from your own machine. Your readings, device names and history are never uploaded.</p></li>
+      <li><h3 data-i="v2_h">Changes nothing</h3><p data-i="v2_p">It only watches. It cannot touch a single setting on your computer or your router.</p></li>
+      <li><h3 data-i="v3_h">No passwords</h3><p data-i="v3_p">It never asks for one, and it never stores one.</p></li>
+      <li><h3 data-i="v4_h">A light touch</h3><p data-i="v4_p">One small ping to your router and one to the internet each second while the page is open. A speed test only when you press the button.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section id="story">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow" data-i="s_eyebrow">The story</p>
+      <h2 data-i="s_h2">Where each part comes from.</h2>
+      <p class="lead narrow" data-i="s_lead">Three tools.</p>
+    </div>
+
+    <ul class="cards tools">
+      <li class="card"><h3><bdi>ProMax Tuner</bdi></h3><p data-i="s_t1">Built on the wifi-tuner kit by Omar M. El Monayar, who shared it publicly in December 2026, with some features added.</p></li>
+      <li class="card"><h3><bdi>Wifi Dashboard ProMax</bdi></h3><p data-i="s_t2">Built from scratch. Needs no AI and runs on your own computer.</p></li>
+      <li class="card"><h3><bdi>Speed ProMax</bdi></h3><p data-i="s_t3">Only measures speed. Nothing to download.</p></li>
+    </ul>
+
+    <div class="versions">
+      <article class="version">
+        <p class="when" data-i="s_before_when">Before · the original kit</p>
+        <h3 data-i="s_before_h">A toolkit for an AI coding agent</h3>
+        <ul>
+          <li data-i="s_b1">A set of instructions and scripts you hand to an AI coding agent, such as Claude Code.</li>
+          <li data-i="s_b2">The agent measures your network, asks you to sign in to the router, tests each 4G frequency band and keeps the fastest.</li>
+          <li data-i="s_b3">Windows only. Results arrive as a report afterwards.</li>
+          <li data-i="s_b4">On his own 4G router, Omar reported download speed rising from 3.8 to 23 Mbps.<sup>6</sup></li>
+        </ul>
+      </article>
+      <article class="version now">
+        <p class="when" data-i="s_now_when">Today · Wifi ProMax</p>
+        <h3 data-i="s_now_h">A live dashboard anyone can open</h3>
+        <ul>
+          <li data-i="s_n1">The tuner keeps everything in the original, including the router tuning.</li>
+          <li data-i="s_n2">A live page you can open without any AI agent.</li>
+          <li data-i="s_n3">Mac, Windows and Linux.<sup>1</sup> English, Arabic and Swedish.</li>
+          <li data-i="s_n4">Advice, device names, a week of memory and a map of where the delay happens.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="sub">
+      <h3 data-i="s_fixed_h">What was fixed</h3>
+      <div class="fixes">
+        <div class="fix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3 data-i="f1_h">Undo is exact</h3><p data-i="f1_p">Your earlier settings are saved first and put back exactly.</p><p class="was" data-i="f1_was">Before: undo reset them to automatic.</p></div></div>
+        <div class="fix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3 data-i="f2_h">The monitor asks first</h3><p data-i="f2_p">It asks, runs half as often, and removes itself after 7 days.</p><p class="was" data-i="f2_was">Before: every 15 minutes with no end date, up to about 190 MB a day on a mobile plan.</p></div></div>
+        <div class="fix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3 data-i="f3_h">No getting stuck offline</h3><p data-i="f3_p">If a 4G band has no signal, the router switches back by itself.</p><p class="was" data-i="f3_was">Before: it could stay offline until fixed by hand.</p></div></div>
+        <div class="fix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3 data-i="f4_h">Your old copy is kept</h3><p data-i="f4_p">Installing again moves the earlier copy to a backup folder.</p><p class="was" data-i="f4_was">Before: the installer deleted it.</p></div></div>
+        <div class="fix"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3 data-i="f5_h">DNS only when it helps</h3><p data-i="f5_p">The DNS change is offered only when yours measured slow.</p><p class="was" data-i="f5_was">Before: it was always applied.</p></div></div>
+      </div>
+    </div>
+
+    <div class="sub">
+      <h3 data-i="s_side_h">Side by side</h3>
+      <div class="table">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col" data-i="t_col1">Original kit</th><th scope="col">Wifi ProMax</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-i="r1_h">Works on</th><td data-i="r1_a">Windows</td><td class="now" data-i="r1_b">Mac, Windows and Linux</td></tr>
+            <tr><th scope="row" data-i="r2_h">How you see results</th><td data-i="r2_a">A report afterwards</td><td class="now" data-i="r2_b">A live dashboard, plus the report</td></tr>
+            <tr><th scope="row" data-i="r3_h">Needs an AI agent</th><td data-i="r3_a">Yes</td><td class="now" data-i="r3_b">No for the dashboard. Yes for router tuning</td></tr>
+            <tr><th scope="row" data-i="r4_h">Tells you what to do</th><td data-i="r4_a">In the agent's chat</td><td class="now" data-i="r4_b">One advice box on the page</td></tr>
+            <tr><th scope="row" data-i="r5_h">Languages</th><td data-i="r5_a">English</td><td class="now" data-i="r5_b">English, Arabic and Swedish</td></tr>
+            <tr><th scope="row" data-i="r6_h">Automatic tests</th><td data-i="r6_a">None</td><td class="now" data-i="r6_b">36, run on Mac, Windows and Linux</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="fine" id="fine-print">
+  <div class="wrap">
+    <h3 data-i="fp_h">Fine print</h3>
+    <ol>
+      <li data-i="fp1">Tested on a Mac running macOS 15. The Windows and Linux versions are written and pass their automatic checks, but have not yet run on real Windows or Linux computers.</li>
+      <li data-i="fp2">The Arabic and Swedish wording has not yet been reviewed by native-speaking editors.</li>
+      <li data-i="fp3">Pictures on this page come from the built-in demo mode. The network names, device names and addresses in them are invented.</li>
+      <li data-i="fp4">The week memory works only while the program is running.</li>
+      <li data-i="fp5">Wifi ProMax is not released yet. It is being prepared as an open-source project.</li>
+      <li data-i="fp6">Speed figures for the original kit are Omar M. El Monayar's own results on his own router. Yours will differ.</li>
+    </ol>
+    <p class="credit" data-i="fp_credit">Wifi ProMax is an independent project. Its tuner is built on the wifi-tuner kit by Omar M. El Monayar, and two dashboard diagrams follow his report. Mac, Windows, AirDrop and other product names belong to their owners.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  // English lives in the page itself. Arabic and Swedish are swapped in from here.
+  var TEXT = { ar: {"n_features": "المميزات", "n_privacy": "الخصوصية", "n_story": "القصة", "n_fine": "ملاحظات", "h_title": "أخيراً، افهم الواي فاي عندك", "h_lead": "صفحة واحدة تقول لك هل الواي فاي تمام، وسبب البطء، والحل، بكلام بسيط، وعلى جهازك", "h_cap": "كل الصور هنا فيها بيانات <bdi>Demo<\/bdi>، وليست شبكة حقيقية<sup>3<\/sup>", "a_eyebrow": "النصيحة", "a_h2": "جواب واحد، فوق على طول", "a_lead": "<bdi>Wifi ProMax<\/bdi> يقرأ الأرقام عنك ويعطيك شيء واحد تعمله، بدون رسوم معقدة", "a1_tag": "لما شبكة جارك تزاحمك", "a1_h": "اعمل <bdi>Restart<\/bdi> للراوتر", "a1_p": "غالباً الراوتر يختار <bdi>channel<\/bdi> أهدأ", "a2_tag": "لما الإشارة ضعيفة", "a2_h": "اقترب من الراوتر", "a2_p": "أو ضعه في مكان أعلى وبعيد عن الجدران", "a3_tag": "لما الواي فاي تمام", "a3_h": "كلّم شركة الإنترنت", "a3_p": "ويعطيك الأرقام الثلاثة اللي تقرأها لهم", "p_eyebrow": "الطريق", "p_h2": "شوف أين يحصل التأخير", "p_b1": "جهازك والراوتر والإنترنت في صف واحد، النقاط تمشي بينهم، وتبطئ لما الانتظار يزيد", "p_b2": "الأخضر تمام، الأصفر بطيء، الأحمر بطيء جداً", "d_eyebrow": "الأجهزة", "d_h2": "قم بتسمية اللي تعرفه، واكتشف الغير معروف", "d_b1": "كل جهاز يرد يظهر في القائمة، أعطه اسم تعرفه، مثل «موبايل أمي»، وأي جهاز يدخل بعدها تظهر عليه علامة «جهاز جديد»", "d_small": "<bdi>Wifi ProMax<\/bdi> لا يقدر يطرد جهاز، لو شفت جهاز ما تعرفه، غيّر <bdi>password<\/bdi> الواي فاي", "m_eyebrow": "الذاكرة", "m_h2": "يتذكر إحصائيات أسبوع", "m_b1": "النت بطيء كل مساء؟ <bdi>Wifi ProMax<\/bdi> يحفظ آخر سبعة أيام ويبيّن لك أسوأ الساعات، فتعرف أن المشكلة ليست منك<sup>4<\/sup>", "c_eyebrow": "خطين", "c_h2": "اكتشف المشكلة في الواي فاي ولا شركة الإنترنت؟", "c_b1": "رسم واحد يجاوبك، لو قفز خط الإنترنت وحده، البطء من الشركة، ولو قفز الخطين مع بعض، البطء من الواي فاي", "l_eyebrow": "اللغات", "l_h2": "يتكلم لغتك", "l_lead": "إنجليزي وعربي وسويدي<sup>2<\/sup>، وبالعربي تنقلب الصفحة كلها من اليمين لليسار", "v_eyebrow": "الخصوصية", "v_h2": "لك، ولك وحدك", "v1_h": "يشتغل على جهازك", "v1_p": "الصفحة تفتح من جهازك، قراءاتك وأسماء أجهزتك وسجلّك لا تنرفع لأي مكان", "v2_h": "لا يغيّر أي شيء", "v2_p": "يراقب فقط، لا يقدر يغيّر أي إعداد في جهازك أو الراوتر", "v3_h": "بدون <bdi>password<\/bdi>", "v3_p": "لا يطلب منك <bdi>password<\/bdi> ولا يحفظها", "v4_h": "خفيف على النت", "v4_p": "<bdi>ping<\/bdi> صغير للراوتر وواحد للإنترنت كل ثانية والصفحة مفتوحة، والـ <bdi>Speed Test<\/bdi> فقط لما تضغط الزر", "s_eyebrow": "القصة", "s_h2": "المصدر", "s_lead": "<bdi>3<\/bdi> أدوات", "s_before_when": "قبل · الأداة الأصلية", "s_before_h": "أداة تعطيها لـ <bdi>AI coding agent<\/bdi>", "s_b1": "تعليمات وسكربتات تعطيها لـ <bdi>AI coding agent<\/bdi> مثل <bdi>Claude Code<\/bdi>", "s_b2": "يقيس شبكتك، ويطلب منك <bdi>login<\/bdi> للراوتر، ويجرّب كل نطاقات <bdi>4G<\/bdi> ويثبّت الأسرع", "s_b3": "على <bdi>Windows<\/bdi> فقط، والنتيجة تقرير في الآخر", "s_b4": "على راوتر <bdi>4G<\/bdi> عنده، عمر قال إن السرعة زادت من <bdi>3.8<\/bdi> إلى <bdi>23 Mbps<\/bdi><sup>6<\/sup>", "s_now_when": "اليوم · <bdi>Wifi ProMax<\/bdi>", "s_now_h": "<bdi>Dashboard<\/bdi> حي يقدر أي شخص يفتحه", "s_n1": "الـ <bdi>Tuner<\/bdi> فيه كل شيء من الأصل، ومعه ضبط الراوتر", "s_n2": "صفحة حية تفتحها بدون أي <bdi>AI<\/bdi>", "s_n3": "<bdi>Mac<\/bdi> و<bdi>Windows<\/bdi> و<bdi>Linux<\/bdi><sup>1<\/sup>، بالإنجليزي والعربي والسويدي", "s_n4": "نصيحة، وأسماء للأجهزة، وذاكرة أسبوع، ورسم يبيّن لك مكان التأخير", "s_fixed_h": "اللي صلّحناه", "f1_h": "الـ <bdi>Undo<\/bdi> دقيق", "f1_p": "نحفظ إعداداتك القديمة أول، ونرجّعها كما كانت", "f1_was": "قبل: كان يرجّعها للوضع التلقائي", "f2_h": "المراقبة تستأذن أول", "f2_p": "تسألك، وتشتغل بنصف العدد، وتحذف نفسها بعد <bdi>7<\/bdi> أيام", "f2_was": "قبل: كل <bdi>15<\/bdi> دقيقة بدون نهاية، ولحد <bdi>190 MB<\/bdi> في اليوم من باقة الموبايل", "f3_h": "ما تعلق بدون إنترنت", "f3_p": "لو نطاق <bdi>4G<\/bdi> ما فيه إشارة، الراوتر يرجع لوحده للنطاق السابق", "f3_was": "قبل: ممكن يبقى <bdi>Offline<\/bdi> لحد ما تصلّحه بنفسك", "f4_h": "نسختك القديمة محفوظة", "f4_p": "لما تثبّت مرة ثانية، النسخة القديمة تنتقل لمجلد <bdi>backup<\/bdi>", "f4_was": "قبل: كانت تنحذف", "f5_h": "تغيير <bdi>DNS<\/bdi> فقط لما يفيد", "f5_p": "نعرضه عليك فقط لو الـ <bdi>DNS<\/bdi> عندك بطيء", "f5_was": "قبل: كان يتغيّر دائماً", "s_side_h": "مقارنة سريعة", "t_col1": "الأداة الأصلية", "r1_h": "يشتغل على", "r1_a": "<bdi>Windows<\/bdi>", "r1_b": "<bdi>Mac<\/bdi> و<bdi>Windows<\/bdi> و<bdi>Linux<\/bdi>", "r2_h": "كيف تشوف النتيجة", "r2_a": "تقرير في الآخر", "r2_b": "<bdi>Dashboard<\/bdi> حي ومعه التقرير", "r3_h": "يحتاج <bdi>AI<\/bdi>؟", "r3_a": "نعم", "r3_b": "الـ <bdi>Dashboard<\/bdi> لا، ضبط الراوتر نعم", "r4_h": "يقول لك الحل", "r4_a": "في <bdi>chat<\/bdi> الـ <bdi>AI<\/bdi>", "r4_b": "نصيحة واحدة في الصفحة", "r5_h": "اللغات", "r5_a": "إنجليزي", "r5_b": "إنجليزي وعربي وسويدي", "r6_h": "اختبارات تلقائية", "r6_a": "ما في", "r6_b": "<bdi>36<\/bdi> اختبار على <bdi>Mac<\/bdi> و<bdi>Windows<\/bdi> و<bdi>Linux<\/bdi>", "fp_h": "ملاحظات", "fp1": "مجرّب على <bdi>macOS 15<\/bdi>، نسخة <bdi>Windows<\/bdi> و<bdi>Linux<\/bdi> جاهزة وتنجح في الاختبارات التلقائية، لكن لسه ما اشتغلت على أجهزة حقيقية", "fp2": "النص العربي والسويدي لسه ما راجعه محرر", "fp3": "الصور من وضع الـ <bdi>Demo<\/bdi>، أسماء الشبكات والأجهزة والعناوين كلها غير حقيقية", "fp4": "ذاكرة الأسبوع تشتغل فقط والبرنامج شغال", "fp5": "<bdi>Wifi ProMax<\/bdi> لسه ما نزل، نجهّزه كمشروع <bdi>open source<\/bdi>", "fp6": "أرقام السرعة للأداة الأصلية هي نتائج <bdi>Omar M. El Monayar<\/bdi> على الراوتر عنده، نتيجتك ممكن تختلف", "fp_credit": "<bdi>Wifi ProMax<\/bdi> مشروع مستقل، الـ <bdi>Tuner<\/bdi> مبني على أداة <bdi>wifi-tuner<\/bdi> من <bdi>Omar M. El Monayar<\/bdi>، ورسمين في الـ <bdi>Dashboard<\/bdi> مثل تقريره، <bdi>Mac<\/bdi> و<bdi>Windows<\/bdi> و<bdi>AirDrop<\/bdi> وباقي الأسماء ملك لأصحابها", "s_t1": "مبني على أداة <bdi>wifi-tuner<\/bdi> من <bdi>Omar M. El Monayar<\/bdi>، اللي شاركها للناس في ديسمبر <bdi>2026<\/bdi>، مع إضافة بعض الـ <bdi>features<\/bdi> عليها", "s_t2": "أداة مبنية من الصفر، لا تحتاج <bdi>AI<\/bdi> وتعمل على جهازك", "s_t3": "لقياس السرعة فقط، بدون أي تحميلات"}, sv: {"n_features": "Funktioner", "n_privacy": "Integritet", "n_story": "Bakgrunden", "n_fine": "Finstilt", "h_title": "Förstå ditt wifi, äntligen.", "h_lead": "En enda sida som berättar om ditt wifi mår bra, vad som gör det långsamt och vad du ska göra härnäst. Med vanliga ord. På din egen dator.", "h_cap": "Alla bilder på den här sidan visar påhittade demodata, inte ett riktigt nätverk.<sup>3<\/sup>", "a_eyebrow": "Råd", "a_h2": "Ett svar. Högst upp.", "a_lead": "Wifi ProMax läser siffrorna åt dig och gör om dem till en enda sak att göra. Inga diagram att tolka först.", "a1_tag": "När en granne tränger sig in på din kanal", "a1_h": "Starta om routern", "a1_p": "En omstart får ofta routern att välja en lugnare kanal.", "a2_tag": "När signalen är svag", "a2_h": "Flytta dig närmare routern", "a2_p": "Eller ställ routern högre upp och en bit från väggar.", "a3_tag": "När ditt wifi fungerar bra", "a3_h": "Ring din internetleverantör", "a3_p": "Du får de tre siffrorna att läsa upp för dem.", "p_eyebrow": "Vägen", "p_h2": "Se var fördröjningen uppstår.", "p_b1": "Din dator, din router och internet, ritade på rad. Prickar rör sig längs varje länk och saktar in där väntan är längre.", "p_b2": "Grönt är bra. Gult är långsamt. Rött är mycket långsamt.", "d_eyebrow": "Enheter", "d_h2": "Ge namn åt det du känner igen. Upptäck det du inte gör.", "d_b1": "Varje enhet som svarar visas i en lista. Ge var och en ett namn du känner igen, till exempel ”Mammas mobil”. Allt som ansluter senare märks som Ny enhet.", "d_small": "Wifi ProMax kan inte ta bort en enhet. Om du ser en du inte känner igen, byt wifi-lösenord.", "m_eyebrow": "Minne", "m_h2": "Den minns din vecka.", "m_b1": "Långsamt varje kväll? Wifi ProMax sparar de senaste sju dagarna och visar vilka timmar som är sämst. Då vet du att det inte bara är du.<sup>4<\/sup>", "c_eyebrow": "Två linjer", "c_h2": "Ditt wifi eller din leverantör?", "c_b1": "Ett diagram avgör saken. Om bara internetlinjen hoppar är det leverantören som är långsam. Om båda linjerna hoppar samtidigt är det ditt wifi.", "l_eyebrow": "Språk", "l_h2": "Talar ditt språk.", "l_lead": "Engelska, arabiska och svenska.<sup>2<\/sup> På arabiska vänds hela sidan från höger till vänster, precis som den ska läsas.", "v_eyebrow": "Integritet", "v_h2": "Ditt. Och bara ditt.", "v1_h": "Körs på din dator", "v1_p": "Sidan öppnas från din egen dator. Dina mätvärden, enhetsnamn och din historik laddas aldrig upp.", "v2_h": "Ändrar ingenting", "v2_p": "Den bara tittar. Den kan inte röra en enda inställning på din dator eller din router.", "v3_h": "Inga lösenord", "v3_p": "Den ber aldrig om något, och sparar aldrig något.", "v4_h": "Lätt på handen", "v4_p": "En liten ping till routern och en till internet varje sekund medan sidan är öppen. Ett hastighetstest bara när du trycker på knappen.", "s_eyebrow": "Bakgrunden", "s_h2": "Var varje del kommer ifrån.", "s_lead": "Tre verktyg.", "s_before_when": "Förut · det ursprungliga verktyget", "s_before_h": "Ett verktyg för en AI-kodagent", "s_b1": "En uppsättning instruktioner och skript som du ger till en AI-kodagent, till exempel Claude Code.", "s_b2": "Agenten mäter ditt nätverk, ber dig logga in på routern, testar varje 4G-frekvensband och behåller det snabbaste.", "s_b3": "Bara för Windows. Resultaten kommer som en rapport efteråt.", "s_b4": "På sin egen 4G-router rapporterade Omar att nedladdningshastigheten steg från 3,8 till 23 Mbit/s.<sup>6<\/sup>", "s_now_when": "I dag · Wifi ProMax", "s_now_h": "En levande panel som vem som helst kan öppna", "s_n1": "Finjusteringen behåller allt i originalet, även routerdelen.", "s_n2": "En levande sida som du öppnar utan någon AI-agent.", "s_n3": "Mac, Windows och Linux.<sup>1<\/sup> Engelska, arabiska och svenska.", "s_n4": "Råd, enhetsnamn, en veckas minne och en karta över var fördröjningen uppstår.", "s_fixed_h": "Det här har rättats", "f1_h": "Ångra är exakt", "f1_p": "Dina tidigare inställningar sparas först och läggs tillbaka exakt.", "f1_was": "Förut: ångra återställde dem till automatiskt.", "f2_h": "Övervakningen frågar först", "f2_p": "Den frågar, körs hälften så ofta och tar bort sig själv efter 7 dagar.", "f2_was": "Förut: var 15:e minut utan slutdatum, upp till cirka 190 MB om dagen på ett mobilabonnemang.", "f3_h": "Ingen risk att fastna offline", "f3_p": "Om ett 4G-band saknar signal byter routern tillbaka av sig själv.", "f3_was": "Förut: den kunde förbli offline tills det rättades för hand.", "f4_h": "Din gamla kopia sparas", "f4_p": "En ny installation flyttar den tidigare kopian till en säkerhetsmapp.", "f4_was": "Förut: installationen raderade den.", "f5_h": "DNS bara när det hjälper", "f5_p": "DNS-ändringen erbjuds bara när din egen DNS har mätts som långsam.", "f5_was": "Förut: den gjordes alltid.", "s_side_h": "Sida vid sida", "t_col1": "Originalverktyget", "r1_h": "Fungerar på", "r1_a": "Windows", "r1_b": "Mac, Windows och Linux", "r2_h": "Hur du ser resultaten", "r2_a": "En rapport efteråt", "r2_b": "En levande panel, plus rapporten", "r3_h": "Kräver en AI-agent", "r3_a": "Ja", "r3_b": "Nej för panelen. Ja för finjustering av routern", "r4_h": "Säger vad du ska göra", "r4_a": "I agentens chatt", "r4_b": "En ruta med råd på sidan", "r5_h": "Språk", "r5_a": "Engelska", "r5_b": "Engelska, arabiska och svenska", "r6_h": "Automatiska tester", "r6_a": "Inga", "r6_b": "36, körs på Mac, Windows och Linux", "fp_h": "Finstilt", "fp1": "Testad på en Mac med macOS 15. Versionerna för Windows och Linux är skrivna och klarar sina automatiska kontroller, men har ännu inte körts på riktiga Windows- eller Linuxdatorer.", "fp2": "De arabiska och svenska texterna har ännu inte granskats av redaktörer med språken som modersmål.", "fp3": "Bilderna på den här sidan kommer från det inbyggda demoläget. Nätverksnamn, enhetsnamn och adresser i dem är påhittade.", "fp4": "Veckominnet fungerar bara medan programmet är igång.", "fp5": "Wifi ProMax är inte släppt än. Det förbereds som ett projekt med öppen källkod.", "fp6": "Hastighetssiffrorna för originalverktyget är Omar M. El Monayars egna resultat på hans egen router. Dina kommer att skilja sig.", "fp_credit": "Wifi ProMax är ett fristående projekt. Finjusteringen bygger på verktyget wifi-tuner av Omar M. El Monayar, och två av panelens diagram följer hans rapport. Mac, Windows, AirDrop och andra produktnamn tillhör sina ägare.", "s_t1": "Bygger på verktyget wifi-tuner av Omar M. El Monayar, som delade det offentligt i december 2026, med några funktioner tillagda.", "s_t2": "Byggt från grunden. Behöver ingen AI och körs på din egen dator.", "s_t3": "Mäter bara hastigheten. Inget att ladda ner."} };
+  var ALT = {"en": {"hero": "The Wifi ProMax dashboard. An advice box at the top says Restart your router. Below it, a ring shows 92 percent steady beside the word Hiccuping.", "path": "A row of three boxes: This Mac, Router, Internet. The Wi-Fi link reads 6 milliseconds, hiccuping, in amber. The internet link reads 12 milliseconds, healthy, in green. A fourth box under the router says 4 other devices, 1 new.", "devices": "A list of devices on the network. One unnamed phone carries a New device label and a Name it button. Others are named Mum's phone and TV.", "week": "A bar chart of a typical day, hour by hour. Three tall amber bars stand out between 20:00 and 23:00. The finding above reads: it is usually roughest between 20:00 and 23:00.", "chart": "A line chart of the last 60 seconds with two lines, one for the router and one for the internet. Both jump at the same three moments.", "shot_en": "The dashboard in English.", "shot_ar": "The dashboard in Arabic, laid out right to left.", "shot_sv": "The dashboard in Swedish."}, "ar": {"hero": "لوحة Wifi ProMax. صندوق نصيحة في الأعلى، وتحته حلقة تُظهر نسبة الثبات بجانب حالة الواي فاي.", "path": "صف من ثلاثة صناديق: هذا الماك، الراوتر، الإنترنت، مع زمن التأخير على كل وصلة. وصندوق رابع تحت الراوتر يعرض عدد الأجهزة الأخرى.", "devices": "قائمة بالأجهزة على الشبكة. أحدها عليه علامة جهاز جديد وزر لتسميته.", "week": "رسم بالأعمدة ليوم معتاد، ساعة بساعة. ثلاثة أعمدة عالية في المساء تبيّن أسوأ الساعات.", "chart": "رسم خطي لآخر 60 ثانية فيه خطان، واحد للراوتر وواحد للإنترنت.", "shot_en": "اللوحة بالإنجليزية.", "shot_ar": "اللوحة بالعربية، من اليمين إلى اليسار.", "shot_sv": "اللوحة بالسويدية."}, "sv": {"hero": "Wifi ProMax-panelen. En ruta med råd högst upp och under den en ring som visar hur stabilt wifi är.", "path": "En rad med tre rutor: den här Macen, routern och internet, med fördröjningen på varje länk. En fjärde ruta under routern visar antalet andra enheter.", "devices": "En lista över enheter i nätverket. En av dem är märkt som ny enhet och har en knapp för att ge den ett namn.", "week": "Ett stapeldiagram över en vanlig dag, timme för timme. Tre höga staplar på kvällen visar de sämsta timmarna.", "chart": "Ett linjediagram över de senaste 60 sekunderna med två linjer, en för routern och en för internet.", "shot_en": "Panelen på engelska.", "shot_ar": "Panelen på arabiska, från höger till vänster.", "shot_sv": "Panelen på svenska."}};
+  var SHOTS = {"en": {"hero": ["shot-hero.png", 916], "path": ["shot-path.png", 814], "devices": ["shot-devices.png", 1208], "week": ["shot-week.png", 884], "chart": ["shot-chart.png", 736]}, "ar": {"hero": ["shot-arabic.png", 1006], "path": ["shot-path-ar.png", 870], "devices": ["shot-devices-ar.png", 1296], "week": ["shot-week-ar.png", 936], "chart": ["shot-chart-ar.png", 772]}, "sv": {"hero": ["shot-swedish.png", 916], "path": ["shot-path-sv.png", 814], "devices": ["shot-devices-sv.png", 1208], "week": ["shot-week-sv.png", 884], "chart": ["shot-chart-sv.png", 736]}};
+  var LABELS = {"en": ["Sections", "Language"], "ar": ["الأقسام", "اللغة"], "sv": ["Avsnitt", "Språk"]};
+  var PAIR = { en: ['ar', 'sv'], ar: ['en', 'sv'], sv: ['en', 'ar'] };       // the two other languages
+  var root = document.documentElement, all = function (q) { return Array.prototype.slice.call(document.querySelectorAll(q)); };
+  var nodes = all('[data-i]'), english = {};
+  nodes.forEach(function (n) { english[n.getAttribute('data-i')] = n.innerHTML; });
+
+  function pick() {
+    var h = (location.hash || '').slice(1);
+    if (h === 'en' || h === 'ar' || h === 'sv') return h;
+    try { var saved = localStorage.getItem('wifipromax-page-lang'); if (saved === 'en' || saved === 'ar' || saved === 'sv') return saved; } catch (e) {}
+    var nav = (navigator.language || '').toLowerCase();
+    return nav.indexOf('ar') === 0 ? 'ar' : nav.indexOf('sv') === 0 ? 'sv' : 'en';
+  }
+  function show(img, name, lang, altLang) {
+    var shot = SHOTS[lang][name];
+    if (img.getAttribute('src') !== shot[0]) { img.setAttribute('src', shot[0]); img.setAttribute('height', shot[1]); }
+    img.setAttribute('alt', altLang);
+  }
+  function apply(lang) {
+    root.lang = lang;
+    root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    nodes.forEach(function (n) {
+      var key = n.getAttribute('data-i'), text = lang === 'en' ? english[key] : TEXT[lang][key];
+      n.innerHTML = text == null ? english[key] : text;
+    });
+    all('[data-shot]').forEach(function (img) { var name = img.getAttribute('data-shot'); show(img, name, lang, ALT[lang][name]); });
+    all('[data-pair]').forEach(function (img) {
+      var other = PAIR[lang][Number(img.getAttribute('data-pair'))];
+      show(img, 'hero', other, ALT[lang]['shot_' + other]);
+    });
+    all('#langs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang)); });
+    document.querySelector('.nav').setAttribute('aria-label', LABELS[lang][0]);
+    document.getElementById('langs').setAttribute('aria-label', LABELS[lang][1]);
+  }
+  all('#langs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var lang = b.getAttribute('data-lang');
+      try { localStorage.setItem('wifipromax-page-lang', lang); } catch (e) {}
+      apply(lang);
+      try { history.replaceState(null, '', '#' + lang); } catch (e) { location.hash = lang; }     // a link you copy now opens in this language
+    });
+  });
+  // Section links scroll the page without replacing the language in the address.
+  all('.nav a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var target = document.getElementById(a.getAttribute('href').slice(1));
+      if (!target) return;
+      e.preventDefault();
+      var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+  window.addEventListener('hashchange', function () { apply(pick()); });
+  apply(pick());
+})();
+</script>
+</body>
+</html>
