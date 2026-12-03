@@ -7,7 +7,20 @@ var near = function (d, ms, j) { return { down: d, ms: ms || 20, jitter: j || 5 
 
 eq(W.median([3, 1, 2]), 2, 'median odd'); eq(W.median([4, 1, 2, 3]), 2.5, 'median even'); eq(W.median([]), null, 'median none');
 eq(W.jitter([10, 20, 10]), 10, 'jitter'); eq(W.jitter([5]), 0, 'jitter one');
-eq(W.runSize(1), 500000, 'slow line'); eq(W.runSize(0.1), 400000, 'smallest'); eq(W.runSize(500), 4000000, 'data limit'); eq(W.runSize(null), 400000, 'unknown');
+var line = function (parts) {            // parts: [seconds, Mbps]. One piece of data every tenth of a second
+  var out = [[1000, 0]], at = 1000, got = 0;
+  parts.forEach(function (p) { for (var k = 0; k < p[0] * 10; k++) { at += 100; got += p[1] * 1e6 / 8 / 10; out.push([at, got]); } });
+  return out;
+};
+var speed = function (parts, end) { var l = line(parts), v = W.speedOf(l, end || l[l.length - 1][0]); return v === null ? null : Math.round(v * 10) / 10; };
+eq(speed([[8, 28]]), 28, 'steady line');
+eq(speed([[1, 34], [7, 28]]), 28, 'a fast start does not count');
+eq(speed([[2, 5], [6, 28]]), 28, 'a slow start does not count');
+eq(speed([[4, 28], [2, 0], [2, 28]]), 18.7, 'a stall in the middle counts');
+eq(speed([[4, 28]], 9000), 9.3, 'a stall at the end counts');
+eq(speed([[1, 320]]), 320, 'data limit reached early');
+eq(speed([[1, 400], [1, 300]]), 300, 'data limit reached early, fast start');
+eq(W.speedOf([[0, 5]], 10), null, 'one piece'); eq(W.speedOf([], 0), null, 'nothing');
 
 eq(W.verdict(near(24), near(23), 30), 'good', '24 of 30 in both spots');
 eq(W.verdict(near(24), near(23), null), 'good', 'no plan given');
