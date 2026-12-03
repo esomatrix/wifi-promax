@@ -2,9 +2,9 @@
 
 See what your Wi-Fi is doing, in plain words, and get told what to do about it. For macOS, Windows and Linux, in English, Arabic and Swedish.
 
-![The dashboard, showing made-up demo data](docs/dashboard-top.png)
+![The dashboard on a good Wi-Fi: "Nothing to do", 100% steady, Smooth](docs/shot-good.png)
 
-*The picture shows made-up demo data, not a real network.*
+*A real Wi-Fi, measured by Wifi ProMax. The colors are made stronger.*
 
 **New here? Open the [product page](https://esomatrix.github.io/wifi-promax/).** It explains Wifi ProMax and has the download buttons.
 
