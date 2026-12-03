@@ -32,20 +32,27 @@ It also draws **where the delay happens**: your computer, your router and the in
 
 **Languages:** press **English**, **العربية** or **Svenska** at the top. Arabic also switches the page to right-to-left layout.
 
-### Download it
+### Get it
 
-No account is needed. Pick your system:
+No account is needed.
 
-| System | Download | Then |
-|---|---|---|
-| macOS | [wifi-promax-mac.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-mac.zip) | Open the folder and double-click **Start Wifi ProMax.command** |
-| Windows | [wifi-promax-windows.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-windows.zip) | Right-click the zip, choose **Extract All**, then double-click **Start Wifi ProMax.bat** |
-| Linux | [wifi-promax-linux.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-linux.zip) | In a terminal in that folder, run `sh start-wifi-promax.sh` |
+**Mac and Linux:** open Terminal, paste this line and press Return. It asks for no password. [See what it does](docs/start.sh).
 
-**The first time, your computer asks if you trust the file.** It comes from the internet and has no company signature.
+```bash
+curl -fsSL https://esomatrix.github.io/wifi-promax/start.sh | sh
+```
 
-- **macOS:** press **Done**, then open **System Settings**, **Privacy & Security**, scroll down and press **Open Anyway**.
-- **Windows:** press **More info**, then **Run anyway**.
+It makes one folder named `Wifi ProMax` in your home folder. Run the same line again to update. Delete the folder to remove it.
+
+**Windows:** [download wifi-promax-windows.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-windows.zip), right-click it and choose **Extract All**, then double-click **Start Wifi ProMax.bat**. If a blue warning shows, press **More info**, then **Run anyway**.
+
+<details>
+<summary>Zip files for Mac and Linux</summary>
+
+- [wifi-promax-mac.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-mac.zip): double-click **Start Wifi ProMax.command**. The Mac says **Not Opened**, because the file has no paid Apple signature. Press **Done**. Open **System Settings**, **Privacy & Security**, scroll to the bottom and press **Open Anyway**. Press it again and use Touch ID or your Mac password.
+- [wifi-promax-linux.zip](https://github.com/esomatrix/wifi-promax/releases/latest/download/wifi-promax-linux.zip): in a terminal in that folder, run `sh start-wifi-promax.sh`.
+
+</details>
 
 Your browser opens `http://127.0.0.1:8765`. To stop it, close the small window that appeared. To let it remember your week, leave that window open.
 
@@ -101,8 +108,8 @@ It measures twice: next to the router, then where you usually sit. Comparing the
 | Dashboard on macOS 15 | Tested on a real Mac |
 | Dashboard on Windows | Starts and passes its tests on GitHub's Windows computers. **Not yet run on a home computer with Wi-Fi** |
 | Dashboard on Linux | Starts and passes its tests on GitHub's Linux computers. **Not yet run on a home computer with Wi-Fi** |
-| Download packages | Each one is built and started on its own system for every change. The trust warnings and the Python install on Windows are **not yet tried by a person** |
-| Apps using the internet | Every change is checked against a download limited to 8.2 Mbps on Mac, Windows and Linux. An app that closes during the check is missed. Linux also misses traffic that is not TCP, such as many video calls. Windows shows connections, not speeds. It works without administrator permission |
+| Download packages | The Windows and Linux ones are built and started for every change, the Mac one before each release. The trust warnings and the Python install on Windows are **not yet tried by a person** |
+| Apps using the internet | Checked against a download limited to 8.2 Mbps: on Windows and Linux for every change, on a Mac before each release. An app that closes during the check is missed. Linux also misses traffic that is not TCP, such as many video calls. Windows shows connections, not speeds. It works without administrator permission |
 | Web check | Tested in a desktop browser at phone size. Runs on a public host. **Not yet run on a real phone** |
 | Arabic and Swedish | Checked on screen by the tool that wrote them. **Not yet reviewed by native-speaking editors** |
 
@@ -130,7 +137,7 @@ python3 tests/test_downloads.py
 python3 tests/check_apps.py
 ```
 
-The first checks the text readers and decisions. The second starts the real dashboard for a few seconds and checks that it answers. The third checks the web page's sums and decisions. The fourth builds the download packages and starts the one for your system. The fifth downloads 10 MB at a known speed and checks that the app list sees it. All five run on macOS, Windows and Linux for every change, through GitHub Actions.
+The first checks the text readers and decisions. The second starts the real dashboard for a few seconds and checks that it answers. The third checks the web page's sums and decisions. The fourth builds the download packages and starts the one for your system. The fifth downloads 10 MB at a known speed and checks that the app list sees it. All five run on Windows and Linux for every change, through GitHub Actions, and on a Mac before each release.
 
 ```
 dashboard/                  the live dashboard
