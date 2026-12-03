@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src https://speed.cloudflare.com; base-uri 'none'; form-action 'none'">
+<title>Speed ProMax check</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #14191D; --panel: #1C2126; --panel-2: #23292D; --hair: #363C41; --border: #656B71;
+    --text: #EAF2F8; --text-2: #B2BABF; --accent: #00FCF9; --good: #69FF88; --warn: #FFC247; --bad: #FF6B81; --tone: var(--accent);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5; }
+  :root[lang="ar"] body { line-height: 1.8; }
+  h1, h2, p, ul { margin: 0; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 16px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .brand { color: var(--accent); font-weight: 600; }
+  .langs { display: flex; gap: 4px; }
+  button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; border: 1px solid transparent; padding: 12px 24px; background: var(--accent); color: var(--bg); }
+  button:hover { filter: brightness(0.9); }
+  button:active { transform: scale(0.98); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  button.quiet { background: transparent; color: var(--accent); border-color: var(--border); }
+  .langs button { padding: 4px 12px; font-size: 14px; font-weight: 400; background: transparent; color: var(--text-2); border-color: var(--hair); }
+  .langs button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  .panel { background: var(--panel); border: 1px solid var(--hair); border-radius: 16px; padding: 24px; display: grid; gap: 16px; }
+  .step { color: var(--text-2); font-size: 14px; }
+  h1 { font-size: 32px; line-height: 1.4; font-weight: 600; }
+  .lead { color: var(--text-2); }
+  .small { color: var(--text-2); font-size: 14px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; }
+  label { display: grid; gap: 8px; font-size: 14px; color: var(--text-2); }
+  .plan { display: flex; align-items: center; gap: 8px; }
+  input { font: inherit; width: 96px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; direction: ltr; }
+  .note { border-inline-start: 4px solid var(--warn); padding-inline-start: 12px; }
+  .live { font-size: 48px; font-weight: 600; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .live small { font-size: 16px; font-weight: 400; color: var(--text-2); }
+  .bar { height: 8px; border-radius: 8px; background: var(--hair); overflow: hidden; }
+  .bar i { display: block; height: 8px; width: 0; background: var(--accent); transition: width 0.3s ease; }
+  .tone-good { --tone: var(--good); } .tone-warn { --tone: var(--warn); } .tone-bad { --tone: var(--bad); }
+  .verdict { border-color: var(--tone); }
+  .verdict .head { display: flex; gap: 12px; align-items: flex-start; }
+  .verdict svg { width: 32px; height: 32px; flex: none; margin-top: 8px; stroke: var(--tone); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .spot { background: var(--panel-2); border: 1px solid var(--hair); border-radius: 8px; padding: 16px; }
+  .spot strong { display: block; font-size: 24px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+  ul { padding-inline-start: 24px; display: grid; gap: 4px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 400px) { .pair { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .bar i { transition: none; } button:active { transform: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <span class="brand">Speed ProMax</span>
+    <div class="langs" id="langs" role="group">
+      <button type="button" data-lang="en" lang="en">English</button>
+      <button type="button" data-lang="ar" lang="ar">العربية</button>
+      <button type="button" data-lang="sv" lang="sv">Svenska</button>
+    </div>
+  </header>
+  <section class="panel" id="stage" aria-live="polite"></section>
+  <p class="small" id="foot"></p>
+  <p class="small" id="credit"></p>
+</main>
+<script src="measure.js"></script>
+<script src="text-en.js"></script>
+<script src="text-ar.js"></script>
+<script src="text-sv.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
