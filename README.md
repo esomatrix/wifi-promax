@@ -8,6 +8,8 @@ See what your Wi-Fi is doing, in plain words, and get told what to do about it. 
 
 **New here? Open the [product page](https://esomatrix.github.io/wifi-promax/).** It explains Wifi ProMax and has the download buttons.
 
+**Did it help you?** Please press **Star** at the top of this page. It helps other people find it.
+
 | Part | What it is | Needs |
 |---|---|---|
 | **Speed ProMax** | A page that tells you if the slow part is your Wi-Fi or your provider | Any browser |
