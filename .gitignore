@@ -5,3 +5,5 @@ __pycache__/
 tweaks-state.json
 tweaks-log.txt
 TUNE-UP-REPORT.md
+# packages made by downloads/build.py
+dist/
