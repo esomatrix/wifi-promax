@@ -174,7 +174,7 @@
   .nets .glyph { width: 24px; height: 24px; stroke: var(--text-3); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .nets li.mine .glyph { stroke: var(--accent); }
   .nets li.fresh .glyph { stroke: var(--warn); }
-  .nets li.fresh .word.heavy { color: var(--warn); }
+  .apps li.fresh .word { color: var(--warn); }
   .edit { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
   /* charts */
@@ -339,18 +339,18 @@
     <p class="note gap" data-t="devFoot"></p>
   </section>
 
-  <section class="panel" id="appsPanel" hidden>
+  <section class="panel">
     <div class="test-head">
       <h2 data-t="appsTitle">Apps using your internet</h2>
       <span class="row flush"><span class="note" data-t="appsNote"></span><button class="quiet" id="appsBtn" type="button"></button></span>
     </div>
     <p class="hint" id="appsSummary"></p>
-    <ul class="nets" id="apps"></ul>
+    <ul class="nets apps" id="apps"></ul>
     <details id="moreApps" hidden>
       <summary id="moreAppsSummary"></summary>
-      <ul class="nets" id="appsRest"></ul>
+      <ul class="nets apps" id="appsRest"></ul>
     </details>
-    <p class="note gap" data-t="appsFoot"></p>
+    <p class="note gap" id="appsFoot"></p>
   </section>
 
   <section class="panel">
@@ -440,7 +440,8 @@
   var GLYPHS = {
     'this': '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
     router: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.5M12 13V8M8.5 6.5a5 5 0 0 1 7 0"/>',
-    device: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11.5 18h1"/>'
+    device: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11.5 18h1"/>',
+    app: '<path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.5 8.5L16 5l3.5 3.5"/>'
   };
   var TONES = { starting: 'idle', smooth: 'good', hiccup: 'warn', rough: 'bad', offline: 'bad', no_internet: 'bad', paused: 'idle' };
 
@@ -514,16 +515,23 @@
     devMeta: function (v) {
       return 'Address ' + v.ip + (v.auto ? '. Calls itself ' + v.auto : '') + (v.hides ? '. Hides its identity, which is normal for phones.' : '');
     },
-    appsTitle: 'Apps using your internet', appsNote: 'Takes 5 seconds.', appsAgain: 'Check again', appsLooking: 'Checking',
-    appsLong: 'Watching your apps for 5 seconds.', appsNot: 'Not checked yet.', appsFailed: 'The check did not work. Press Check again to retry.',
+    appsTitle: 'Apps using your internet', appsNote: 'Takes a few seconds.', appsAgain: 'Check again', appsLooking: 'Checking',
+    appsLong: 'Watching your apps for a few seconds.', appsNot: 'Not checked yet.', appsFailed: 'The check did not work. Press Check again to retry.',
     appsSummary: function (v) {
-      return (v.n === 0 ? 'No app on this Mac used the internet in those ' + v.s + ' seconds.'
-        : plural(v.n, 'app') + ' used the internet in ' + v.s + ' seconds.' + (v.top ? ' ' + v.top + ' used the most.' : ' None of them used much.')) + ' Checked ' + v.time + '.';
+      var s = (v.n === 0 ? 'No app' : plural(v.n, 'app')) + (v.seconds ? ' used the internet in ' + v.seconds + ' seconds.'
+        : (v.n > 1 ? ' are' : ' is') + ' connected to the internet.');
+      if (v.top) s += ' ' + v.top + ' used the most.';
+      return s + ' Checked ' + v.time + '.';
     },
-    appMeta: function (v) { return 'Download ' + v.down + ', upload ' + v.up + (v.system ? '. Part of macOS.' : ''); },
-    appMb: function (v) { return v.v < 0.1 ? 'under 0.1 Mbps' : v.v + ' Mbps'; },
+    appSpeed: function (v) { return 'Download ' + v.down + ', upload ' + v.up; },
+    appMbps: function (v) { return v.v < 0.1 ? 'under 0.1 Mbps' : v.v + ' Mbps'; },
+    appLinks: function (v) { return plural(v.n, 'open connection'); },
+    appSystem: 'Part of the system.',
     lvl_heavy: 'A lot', lvl_some: 'Some', lvl_light: 'A little',
-    appsFoot: 'Only this Mac, not your other devices. It cannot close an app: quit it yourself if you do not need it. An app that closes during the check can be missed. Nothing here leaves this computer.',
+    appsFoot: 'Only this computer, not your other devices. It cannot close an app: quit it yourself if you do not need it. Nothing here leaves this computer.',
+    appsLimit_mac: 'An app that closes during the check can be missed.',
+    appsLimit_linux: 'An app that closes during the check is missed, and so are many video calls.',
+    appsLimit_windows: 'Windows tells speeds to administrators only, so this counts connections. More connections does not mean more speed.',
     chartTitle: 'Delay in the last 60 seconds',
     chartHint: 'Low and flat is good. If only the internet line jumps, your provider is the slow part. If both jump, it is your Wi-Fi.',
     keyHiccup: 'Hiccup (slow answer from the router)', keyLost: 'No answer', showNumbers: 'Show the numbers', thAgo: 'Seconds ago',
@@ -655,16 +663,22 @@
     devMeta: function (v) {
       return L('IP ' + v.ip) + (v.auto ? '. اسمه الأصلي ' + N(v.auto) : '') + (v.hides ? '. يخفي هويته، وهذا عادي في الموبايلات.' : '');
     },
-    appsTitle: 'التطبيقات اللي تستخدم الإنترنت', appsNote: 'يأخذ ⁦5⁩ ثواني.', appsAgain: 'افحص مرة ثانية', appsLooking: 'جاري الفحص',
-    appsLong: 'نراقب التطبيقات ⁦5⁩ ثواني.', appsNot: 'لسه ما فحصنا.', appsFailed: 'الفحص ما اكتمل. جرّب مرة ثانية.',
+    appsTitle: 'التطبيقات اللي تستخدم الإنترنت', appsNote: 'يأخذ عدة ثواني.', appsAgain: 'افحص مرة ثانية', appsLooking: 'جاري الفحص',
+    appsLong: 'نراقب التطبيقات عدة ثواني.', appsNot: 'لسه ما فحصنا.', appsFailed: 'الفحص ما اكتمل. جرّب مرة ثانية.',
     appsSummary: function (v) {
-      return (v.n === 0 ? 'ما في تطبيق على هذا الماك استخدم الإنترنت خلال ' + L(v.s) + ' ثواني.'
-        : 'تطبيقات استخدمت الإنترنت خلال ' + L(v.s) + ' ثواني: ' + L(v.n) + '.' + RLM + (v.top ? ' الأكثر استخداماً: ' + N(v.top) + '.' + RLM : ' كلها استخدمت القليل.')) + ' آخر فحص ' + L(v.time) + '.' + RLM;
+      var s = (v.seconds ? 'تطبيقات استخدمت الإنترنت خلال ' + L(v.seconds) + ' ثواني: ' : 'تطبيقات متصلة بالإنترنت: ') + L(v.n) + '.' + RLM;
+      if (v.top) s += ' الأكثر استخداماً: ' + N(v.top) + '.' + RLM;
+      return s + ' آخر فحص ' + L(v.time) + '.' + RLM;
     },
-    appMeta: function (v) { return L('Download') + ' ' + v.down + '، ' + L('Upload') + ' ' + v.up + (v.system ? '. جزء من ' + L('macOS') + '.' + RLM : ''); },
-    appMb: function (v) { return v.v < 0.1 ? 'أقل من ' + L('0.1 Mbps') : L(v.v + ' Mbps'); },
+    appSpeed: function (v) { return L('Download') + ' ' + v.down + '، ' + L('Upload') + ' ' + v.up; },
+    appMbps: function (v) { return v.v < 0.1 ? 'أقل من ' + L('0.1 Mbps') : L(v.v + ' Mbps'); },
+    appLinks: function (v) { return 'اتصالات مفتوحة: ' + L(v.n); },
+    appSystem: 'جزء من النظام.',
     lvl_heavy: 'كثير', lvl_some: 'متوسط', lvl_light: 'قليل',
-    appsFoot: 'هذا الماك فقط، وليس باقي أجهزتك. اللوحة ما تقفل أي تطبيق: اقفله بنفسك لو ما تحتاجه. ممكن تطبيق انقفل وقت الفحص ما يظهر. لا شيء هنا يخرج من جهازك.',
+    appsFoot: 'هذا الكمبيوتر فقط، وليس باقي أجهزتك. اللوحة ما تقفل أي تطبيق: اقفله بنفسك لو ما تحتاجه. لا شيء هنا يخرج من جهازك.',
+    appsLimit_mac: 'ممكن تطبيق انقفل وقت الفحص ما يظهر.',
+    appsLimit_linux: 'تطبيق انقفل وقت الفحص ما يظهر، وكذلك كثير من مكالمات الفيديو.',
+    appsLimit_windows: '⁦Windows⁩ يعطي السرعات للمدير فقط، لذلك نعدّ الاتصالات. اتصالات أكثر لا تعني سرعة أكثر.',
     chartTitle: 'التأخير في آخر ⁦60⁩ ثانية', chartHint: 'المنخفض والثابت ممتاز. لو قفز خط الإنترنت وحده، المشكلة من شركة الإنترنت. ولو قفز الخطين مع بعض، المشكلة من الواي فاي.',
     keyHiccup: 'تقطيع (الراوتر رد ببطء)', keyLost: 'بدون رد', showNumbers: 'عرض الأرقام', thAgo: 'قبل (ثانية)',
     axisAgo: function (v) { return 'قبل ' + v.n + ' ث'; }, axisMid: function (v) { return v.n + ' ث'; }, axisNow: 'الآن',
@@ -793,16 +807,23 @@
     devMeta: function (v) {
       return 'Adress ' + v.ip + (v.auto ? '. Kallar sig ' + v.auto : '') + (v.hides ? '. Döljer sin identitet, vilket är normalt för mobiler.' : '');
     },
-    appsTitle: 'Appar som använder internet', appsNote: 'Tar 5 sekunder.', appsAgain: 'Kontrollera igen', appsLooking: 'Kontrollerar',
-    appsLong: 'Håller koll på apparna i 5 sekunder.', appsNot: 'Ingen kontroll gjord än.', appsFailed: 'Kontrollen fungerade inte. Klicka på Kontrollera igen.',
+    appsTitle: 'Appar som använder internet', appsNote: 'Tar några sekunder.', appsAgain: 'Kontrollera igen', appsLooking: 'Kontrollerar',
+    appsLong: 'Håller koll på apparna i några sekunder.', appsNot: 'Ingen kontroll gjord än.', appsFailed: 'Kontrollen fungerade inte. Klicka på Kontrollera igen.',
     appsSummary: function (v) {
-      return (v.n === 0 ? 'Ingen app på den här Macen använde internet under ' + v.s + ' sekunder.'
-        : v.n + (v.n === 1 ? ' app' : ' appar') + ' använde internet under ' + v.s + ' sekunder.' + (v.top ? ' ' + v.top + ' drog mest.' : ' Ingen drog särskilt mycket.')) + ' Senaste kontroll ' + v.time + '.';
+      var s = (v.n === 0 ? 'Ingen app' : v.n + (v.n === 1 ? ' app' : ' appar')) +
+        (v.seconds ? ' använde internet under ' + v.seconds + ' sekunder.' : (v.n > 1 ? ' är uppkopplade' : ' är uppkopplad') + ' mot internet.');
+      if (v.top) s += ' ' + v.top + ' drog mest.';
+      return s + ' Senaste kontroll ' + v.time + '.';
     },
-    appMeta: function (v) { return 'Nedladdning ' + v.down + ', uppladdning ' + v.up + (v.system ? '. Ingår i macOS.' : ''); },
-    appMb: function (v) { return v.v < 0.1 ? 'under 0.1 Mbit/s' : v.v + ' Mbit/s'; },
+    appSpeed: function (v) { return 'Nedladdning ' + v.down + ', uppladdning ' + v.up; },
+    appMbps: function (v) { return v.v < 0.1 ? 'under 0.1 Mbit/s' : v.v + ' Mbit/s'; },
+    appLinks: function (v) { return v.n + (v.n === 1 ? ' öppen anslutning' : ' öppna anslutningar'); },
+    appSystem: 'Ingår i systemet.',
     lvl_heavy: 'Mycket', lvl_some: 'En del', lvl_light: 'Lite',
-    appsFoot: 'Gäller bara den här Macen, inte dina andra enheter. Wifi ProMax kan inte stänga appar, så avsluta själv dem du inte behöver. En app som stängs under kontrollen kan saknas. Inget av det här lämnar datorn.',
+    appsFoot: 'Gäller bara den här datorn, inte dina andra enheter. Wifi ProMax kan inte stänga appar, så avsluta själv dem du inte behöver. Inget av det här lämnar datorn.',
+    appsLimit_mac: 'En app som stängs under kontrollen kan saknas.',
+    appsLimit_linux: 'En app som stängs under kontrollen saknas, och det gör även många videosamtal.',
+    appsLimit_windows: 'Windows visar bara hastigheter för administratörer, så här räknas anslutningar. Fler anslutningar betyder inte högre hastighet.',
     chartTitle: 'Svarstid de senaste 60 sekunderna',
     chartHint: 'Lågt och jämnt är bra. Hoppar bara internetlinjen är det hos operatören det går långsamt. Hoppar båda är det wifit.',
     keyHiccup: 'Hack (routern svarar långsamt)', keyLost: 'Inget svar', showNumbers: 'Visa siffrorna', thAgo: 'Sekunder sedan',
@@ -897,7 +918,7 @@
   }
 
   var last = null, fails = 0, hoverX = null, weekHoverX = null, platform = 'mac';
-  var netsKey = null, devsKey = null, editing = null;
+  var netsKey = null, devsKey = null, appsKey = null, editing = null;
 
   function setTone(node, tone) { node.className = node.className.replace(/tone-\w+/, 'tone-' + tone); }
   function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
@@ -1141,34 +1162,36 @@
   }
 
   /* ---------- apps ---------- */
-  var appsKey = null;
-  function mb(v) { return t('appMb', { v: v >= 10 ? Math.round(v) : Math.round(v * 10) / 10 }); }
+  function appMbps(v) { return t('appMbps', { v: v >= 10 ? Math.round(v) : Math.round(v * 10) / 10 }); }
   function appRow(a) {
     var li = el('li', a.level === 'heavy' ? 'fresh' : ''), mid = el('div'), name = el('div', 'name');
     var icon = document.createElementNS(NS, 'svg');
     icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('class', 'glyph'); icon.setAttribute('aria-hidden', 'true');
-    icon.innerHTML = '<path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.5 8.5L16 5l3.5 3.5"/>';
+    icon.innerHTML = GLYPHS.app;
+    var amount = a.links ? t('appLinks', { n: a.links }) : t('appSpeed', { down: appMbps(a.down), up: appMbps(a.up) });
     name.appendChild(el('bdi', '', a.name));
     mid.appendChild(name);
-    mid.appendChild(el('div', 'meta', t('appMeta', { down: mb(a.down), up: mb(a.up), system: a.system })));
-    li.appendChild(icon); li.appendChild(mid); li.appendChild(el('span', 'word ' + a.level, t('lvl_' + a.level)));
+    mid.appendChild(el('div', 'meta', amount + (a.system ? '. ' + t('appSystem') : '')));
+    li.appendChild(icon); li.appendChild(mid);
+    li.appendChild(el('span', 'word', a.level ? t('lvl_' + a.level) : ''));
     return li;
   }
   function renderApps(ap) {
-    $('appsPanel').hidden = !ap.supported;
-    if (!ap.supported) return;
-    var btn = $('appsBtn'), sum = $('appsSummary'), cur = ap.last;
-    btn.disabled = ap.running;
-    btn.textContent = ap.running ? t('appsLooking') : t('appsAgain');
-    if (ap.error && !ap.running) sum.textContent = t('appsFailed');
+    var cur = ap.last, list = cur ? cur.list : [], sum = $('appsSummary'), SHOW = 5;
+    $('appsBtn').disabled = ap.running;
+    $('appsBtn').textContent = ap.running ? t('appsLooking') : t('appsAgain');
+    $('appsFoot').textContent = t('appsFoot') + ' ' + t('appsLimit_' + platform);
+    if (ap.error) sum.textContent = t('appsFailed');
     else if (!cur) sum.textContent = ap.running ? t('appsLong') : t('appsNot');
-    else sum.textContent = t('appsSummary', { n: cur.list.length, s: cur.seconds, time: clock(cur.at), top: cur.list[0] && cur.list[0].level !== 'light' ? cur.list[0].name : '' });
-    var key = cur ? cur.at + '|' + lang : 'none';
+    else sum.textContent = t('appsSummary', {
+      n: list.length, seconds: cur.seconds, time: clock(cur.at),
+      top: list[0] && (list[0].level === 'heavy' || list[0].level === 'some') ? list[0].name : ''
+    });
+    var key = cur && cur.at + '|' + lang;
     if (appsKey === key) return;
     appsKey = key;
-    var top = $('apps'), rest = $('appsRest'), SHOW = 5, list = cur ? cur.list : [];
-    clear(top); clear(rest);
-    list.forEach(function (a, i) { (i < SHOW ? top : rest).appendChild(appRow(a)); });
+    clear($('apps')); clear($('appsRest'));
+    list.forEach(function (a, i) { $(i < SHOW ? 'apps' : 'appsRest').appendChild(appRow(a)); });
     $('moreApps').hidden = list.length <= SHOW;
     $('moreAppsSummary').textContent = t('showMore', { n: list.length - SHOW });
   }
@@ -1375,6 +1398,7 @@
     $('sigSub').textContent = t('sigReading'); $('spdSub').textContent = t('notTested'); $('dlySub').textContent = t('waiting');
     $('spdBtn').textContent = t('testSpeed'); $('scanBtn').textContent = t('scanAgain'); $('devBtn').textContent = t('findAgain');
     $('netSummary').textContent = t('scanningLong'); $('devSummary').textContent = t('lookingLong');
+    renderApps({ last: null, running: true, error: null });
     renderChart(null);
   }
   function setLang(next) {

@@ -11,7 +11,9 @@ import ipaddress
 import re
 import shutil
 import socket
+import time
 
+from apps import is_internet
 from util import band_for_freq, channel_for_freq, clean_name, quality_to_rssi, run, signal_word
 
 NAME = "linux"
@@ -184,4 +186,36 @@ def airdrop_state():
 
 
 # ---- apps using the internet --------------------------------------------------------
-internet_apps = None            # not built for this system yet, so the page leaves the box out
+APP_SECONDS = 5
+
+
+def parse_ss(text):
+    """Reads `ss -tinpH`: a line per connection, with its counters on that line or the next.
+    Returns {both ends of the connection: {"name", "down", "up"}}, internet connections of known programs only."""
+    found = {}
+    for block in re.split(r"\n(?=\S)", text):
+        ends = re.search(r"\s(\S+):\d+\s+(\S+):\d+\s", block)
+        program = re.search(r'users:\(\("([^"]+)"', block)
+        if not ends or not program or not is_internet(ends.group(2)):
+            continue
+        counters = dict(re.findall(r"\b(bytes_received|bytes_acked):(\d+)", block))
+        found[ends.group(0).strip()] = {"name": clean_name(program.group(1)),
+                                        "down": int(counters.get("bytes_received", 0)),
+                                        "up": int(counters.get("bytes_acked", 0))}
+    return found
+
+
+def internet_apps():
+    """See apps.py. Compares two looks at the open connections. Needs no password, and sees
+    TCP only: Linux keeps no counters for UDP, which video calls and some browsers use."""
+    if not shutil.which("ss"):
+        return None
+    command = ["ss", "-tinpH"]
+    before = parse_ss(run(command))
+    time.sleep(APP_SECONDS)
+    rows = []
+    for ends, now in parse_ss(run(command)).items():
+        start = before.get(ends, {"down": 0, "up": 0})          # a new connection started at zero
+        rows.append({"name": now["name"], "system": False,
+                     "down": max(0, now["down"] - start["down"]), "up": max(0, now["up"] - start["up"])})
+    return rows

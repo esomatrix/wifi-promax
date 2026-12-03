@@ -7,6 +7,7 @@ import json
 import os
 import re
 
+from apps import is_internet
 from util import clean_name, run, signal_word
 
 NAME = "mac"
@@ -140,99 +141,81 @@ def airdrop_state():
 
 # ---- apps using the internet --------------------------------------------------------
 APP_SECONDS = 5
-_CONNECTION = re.compile(r"^(?:tcp|udp)[46] .*<->")
-# Ports for finding things inside the home. Traffic on them never goes to the internet.
-_HOME_PORTS = {"67", "68", "137", "138", "1900", "3702", "3722", "5353", "5355"}
-_MAC_NAMES = {"cloudd": "iCloud", "bird": "iCloud", "cloudphotod": "iCloud Photos", "photolibraryd": "iCloud Photos",
-              "softwareupdated": "Software Update", "com.apple.WebKit.Networking": "Safari / WebKit"}
+# Local ports for finding things inside the home. Traffic on them never goes to the internet.
+HOME_PORTS = {"67", "68", "137", "138", "1900", "3702", "3722", "5353", "5355"}
+APP_NAMES = {"cloudd": "iCloud", "bird": "iCloud", "cloudphotod": "iCloud Photos", "photolibraryd": "iCloud Photos",
+             "softwareupdated": "Software Update", "com.apple.WebKit.Networking": "Safari / WebKit"}
+SYSTEM_FOLDERS = ("/System/", "/usr/libexec/", "/usr/sbin/", "/usr/bin/", "/sbin/")
 
 
-def _address_port(text, v6):
+def _address_port(text, is_v6):
     """'1.2.3.4:443' or 'fe80::1%en0.443' -> (address, port)."""
-    host, _, port = text.rpartition("." if v6 else ":")
-    return host.split("%")[0], port
+    host, _, port = text.strip().rpartition("." if is_v6 else ":")
+    return host, port
 
 
-def is_internet(connection):
-    """True if this connection goes to the internet, not to something in the home."""
-    v6 = connection[3] == "6"
-    local, _, remote = connection[5:].partition("<->")
-    host, _ = _address_port(remote.strip(), v6)
+def is_internet_link(link):
+    """Reads one connection of nettop, such as 'tcp4 192.168.1.5:50000<->1.1.1.1:443'."""
+    is_udp, is_v6 = link.startswith("udp"), link[3] == "6"
+    local, _, remote = link[5:].partition("<->")
+    host = _address_port(remote, is_v6)[0]
     if host in ("", "*"):                       # no fixed other end, as in many video calls
-        return connection.startswith("udp") and _address_port(local.strip(), v6)[1] not in _HOME_PORTS
-    try:
-        ip = ipaddress.ip_address(host)
-        return ip.is_global and not ip.is_multicast
-    except ValueError:
-        return False
+        return is_udp and _address_port(local, is_v6)[1] not in HOME_PORTS
+    return is_internet(host)
 
 
 def parse_nettop(text):
-    """Output of nettop with two samples: the second holds what moved in between.
-    Returns {process id: [bytes down, bytes up, short name]}, internet traffic only."""
-    blocks, current = [], None
+    """Reads nettop with two samples; the second holds what moved in between.
+    Returns {process id: {"short", "down", "up"}}, internet traffic only."""
+    samples, program = [], None
     for line in text.splitlines():
-        if line.startswith(",bytes_in"):
-            current = {}
-            blocks.append(current)
-            pid, short = None, ""
+        if line.startswith(",bytes_in"):                # the heading starts a new sample
+            samples.append({})
+            program = None
             continue
-        parts = line.rsplit(",", 3)
-        if current is None or len(parts) != 4:
+        row = re.match(r"(.+),(\d*),(\d*),$", line)
+        if not row or not samples:
             continue
-        name = parts[0]
-        if _CONNECTION.match(name):
-            if pid is not None and is_internet(name):
-                try:
-                    down, up = int(parts[1] or 0), int(parts[2] or 0)
-                except ValueError:
-                    continue
-                row = current.setdefault(pid, [0, 0, short])
-                row[0] += max(0, down)
-                row[1] += max(0, up)
-        else:
-            m = re.search(r"\.(\d+)$", name)
-            pid, short = (int(m.group(1)), name[:m.start()]) if m else (None, "")
-    return blocks[1] if len(blocks) >= 2 else None
+        title, down, up = row.groups()
+        if "<->" not in title:                          # a program: its connections follow
+            program = re.match(r"(.*)\.(\d+)$", title)
+        elif program and is_internet_link(title):
+            app = samples[-1].setdefault(int(program.group(2)), {"short": program.group(1), "down": 0, "up": 0})
+            app["down"] += int(down or 0)
+            app["up"] += int(up or 0)
+    return samples[1] if len(samples) == 2 else None
+
+
+def parse_ps(text):
+    """Reads `ps -o pid=,comm=`: {process id: path}."""
+    rows = re.findall(r"^\s*(\d+)\s+(\S.*?)\s*$", text, re.M)
+    return {int(pid): path for pid, path in rows}
 
 
 def app_name(path):
     """Path of a running program -> (name people know, whether it is part of macOS)."""
-    base = path.rstrip("/").split("/")[-1]
-    system = path.startswith(("/System/", "/usr/libexec/", "/usr/sbin/", "/usr/bin/", "/sbin/"))
-    if base in _MAC_NAMES:
-        return _MAC_NAMES[base], True
-    app = re.search(r"/([^/]+)\.app/", path)
-    if app:
-        return clean_name(app.group(1)), system
-    for part in reversed([p for p in path.split("/") if p]):        # .../claude/versions/2.1.0 -> claude
-        if not re.match(r"^[\d.]+$", part) and part not in ("versions", "bin"):
-            return clean_name(part), system
-    return clean_name(base), system
-
-
-def parse_ps(text):
-    found = {}
-    for line in text.splitlines():
-        m = re.match(r"\s*(\d+)\s+(\S.*)$", line)
-        if m:
-            found[int(m.group(1))] = m.group(2).strip()
-    return found
+    base = path.split("/")[-1]
+    if base in APP_NAMES:
+        return APP_NAMES[base], True
+    bundle = re.search(r"/([^/]+)\.app/", path)
+    if bundle:
+        name = bundle.group(1)
+    else:                                               # .../claude/versions/2.1.0 -> claude
+        names = [p for p in path.split("/") if p not in ("", "versions") and not re.match(r"[\d.]+$", p)]
+        name = names[-1] if names else base
+    return clean_name(name), path.startswith(SYSTEM_FOLDERS)
 
 
 def internet_apps():
-    """Watches for a few seconds which programs send and receive. Reads only, needs no password.
-    Returns [{"name", "system", "down", "up"}] in bytes, or None if it did not work."""
-    traffic = parse_nettop(run(["/usr/bin/nettop", "-x", "-n", "-d", "-L", "2", "-s", str(APP_SECONDS), "-t", "wifi", "-t", "wired",
-                                "-J", "bytes_in,bytes_out"], timeout=APP_SECONDS + 15))
-    if traffic is None:
-        return None
-    traffic = {pid: t for pid, t in traffic.items() if t[0] or t[1]}
-    paths = parse_ps(run(["/bin/ps", "-o", "pid=,comm=", "-p", ",".join(str(p) for p in traffic)])) if traffic else {}
+    """See apps.py. Watches for a few seconds. Needs no password."""
+    traffic = parse_nettop(run(["/usr/bin/nettop", "-x", "-n", "-d", "-L", "2", "-s", str(APP_SECONDS),
+                                "-t", "wifi", "-t", "wired", "-J", "bytes_in,bytes_out"], timeout=APP_SECONDS + 15))
+    if not traffic:
+        return None if traffic is None else []
+    paths = parse_ps(run(["/bin/ps", "-o", "pid=,comm=", "-p", ",".join(map(str, traffic))]))
     rows = []
-    for pid, (down, up, short) in traffic.items():
-        # A program that closed during the check has no path any more: use the short name.
-        name, system = app_name(paths[pid]) if pid in paths else (clean_name(short), False)
-        if name:
-            rows.append({"name": name, "system": system, "down": down, "up": up})
+    for pid, app in traffic.items():
+        # A program that closed during the check has no path any more: use its short name.
+        name, system = app_name(paths[pid]) if pid in paths else (clean_name(app["short"]), False)
+        rows.append({"name": name, "system": system, "down": app["down"], "up": app["up"]})
     return rows

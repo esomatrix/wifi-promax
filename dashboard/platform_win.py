@@ -7,10 +7,13 @@ depending on English words wherever the numbers alone are enough.
 STATUS: written from the documented output of these tools and checked against
 sample text in tests/. It has not yet been run on a real Windows computer with Wi-Fi.
 """
+import csv
+import io
 import ipaddress
 import re
 import socket
 
+from apps import is_internet
 from util import band_for_channel, clean_name, quality_to_rssi, run, signal_word
 
 NAME = "windows"
@@ -188,4 +191,45 @@ def airdrop_state():
 
 
 # ---- apps using the internet --------------------------------------------------------
-internet_apps = None            # not built for this system yet, so the page leaves the box out
+APP_SECONDS = None          # Windows tells speeds to administrators only, so connections are counted instead
+SERVICES = "svchost"
+
+
+def parse_netstat(text):
+    """Reads `netstat -ano`: {process id: open connections to the internet}."""
+    links = {}
+    for line in text.splitlines():
+        parts = line.split()
+        if len(parts) < 5 or parts[0] != "TCP":
+            continue
+        host, pid = parts[2].rpartition(":")[0], int(parts[-1])
+        if pid and is_internet(host):               # process 0 only holds connections that have already closed
+            links[pid] = links.get(pid, 0) + 1
+    return links
+
+
+def parse_processes(text):
+    """Reads Get-Process as CSV: {process id: (name people know, whether it is part of Windows)}."""
+    found = {}
+    for row in csv.DictReader(io.StringIO(text)):
+        name = row["ProcessName"]
+        if name.lower() == SERVICES:
+            found[int(row["Id"])] = ("Windows", True)
+        else:
+            found[int(row["Id"])] = (clean_name(row["Description"] or name), False)
+    return found
+
+
+def internet_apps():
+    """See apps.py. Needs no administrator permission."""
+    connections = run(["netstat", "-ano"], timeout=15)
+    links = parse_netstat(connections)
+    if not links:
+        return [] if connections else None
+    names = parse_processes(run(["powershell", "-NoProfile", "-NonInteractive", "-Command",
+                                 "Get-Process -Id %s -ErrorAction SilentlyContinue | Select-Object Id,ProcessName,Description"
+                                 " | ConvertTo-Csv -NoTypeInformation" % ",".join(map(str, links))], timeout=20))
+    if not names:
+        return None
+    return [{"name": names[pid][0], "system": names[pid][1], "links": count}
+            for pid, count in links.items() if pid in names]
