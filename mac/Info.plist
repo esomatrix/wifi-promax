@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Wifi ProMax</string>
+  <key>CFBundleDisplayName</key><string>Wifi ProMax</string>
+  <key>CFBundleIdentifier</key><string>io.github.esomatrix.wifi-promax</string>
+  <key>CFBundleExecutable</key><string>Wifi ProMax</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleVersion</key><string>BUILD</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSHumanReadableCopyright</key><string>Free and open source, MIT license.</string>
+  <key>NSAppTransportSecurity</key>
+  <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Wifi ProMax times how fast your router answers and lists the devices on your Wi-Fi. Nothing it finds leaves this Mac.</string>
+  <key>NSLocationWhenInUseUsageDescription</key>
+  <string>macOS shows the names of nearby Wi-Fi networks only to apps that may use Location. Wifi ProMax does not read or keep where you are. Without it, nearby networks have no names.</string>
+  <key>NSLocationUsageDescription</key>
+  <string>macOS shows the names of nearby Wi-Fi networks only to apps that may use Location. Wifi ProMax does not read or keep where you are. Without it, nearby networks have no names.</string>
+</dict>
+</plist>
