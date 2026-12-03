@@ -6,7 +6,7 @@ See what your Wi-Fi is doing, in plain words, and get told what to do about it. 
 
 *The picture shows made-up demo data, not a real network.*
 
-There is also a [product page](docs/index.html) that explains Wifi ProMax to people who have never seen it.
+**New here? Open the [product page](https://esomatrix.github.io/wifi-promax/).** It explains Wifi ProMax and has the download buttons.
 
 | Part | What it is | Needs |
 |---|---|---|
