@@ -79,6 +79,12 @@ def snapshot(platform="mac"):
         _device("192.168.0.31", name="Living Room TV", label="TV"),
         _device("192.168.0.52", name="Office Printer"),
     ]}
+    apps = {"at": now - 60, "seconds": 5, "list": [
+        {"name": "Cloud Backup", "system": False, "down": 0.2, "up": 8.4, "level": "heavy"},
+        {"name": "Web Browser", "system": False, "down": 2.6, "up": 0.1, "level": "some"},
+        {"name": "Music Player", "system": False, "down": 0.3, "up": 0.02, "level": "light"},
+        {"name": "Software Update", "system": True, "down": 0.04, "up": 0.01, "level": "light"},
+    ]} if mac else None
     status = {"level": "hiccup", "seconds": 60, "hiccups": hiccups, "lost": 1,
               "steady_pct": round(100.0 * (60 - hiccups) / 60), "typical_ms": 6.4, "internet_ms": 18.0}
     speed = {"down": 48.2, "up": 11.6, "at": now - 600}
@@ -94,5 +100,6 @@ def snapshot(platform="mac"):
         "airdrop": airdrop,
         "networks": {"last": networks, "running": False, "error": None},
         "devices": {"last": devices, "running": False, "error": None},
+        "apps": {"supported": mac, "last": apps, "running": False, "error": None},
         "week": week,
     }

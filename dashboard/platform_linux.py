@@ -181,3 +181,7 @@ def computer_name():
 # ---- AirDrop radio ------------------------------------------------------------------
 def airdrop_state():
     return "unsupported"        # AirDrop exists on Apple devices only
+
+
+# ---- apps using the internet --------------------------------------------------------
+internet_apps = None            # not built for this system yet, so the page leaves the box out

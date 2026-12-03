@@ -12,6 +12,8 @@ What it does while the page is open:
   - once at start, and when "Scan again" is pressed, lists the Wi-Fi networks in range
   - once at start, and when "Find again" is pressed, lists the devices on this network
     (it knocks on each address of the local network and reads which ones answered)
+  - on a Mac, once at start and when "Check again" is pressed, watches for 5 s which apps
+    use the internet (names and amounts only, never what is sent)
 What it does while the page is closed, for as long as this program keeps running:
   - once a minute, five small pings to the router, so it can remember the week
 It changes no settings. It listens on 127.0.0.1 only. The speed test (about 10 MB)
@@ -243,6 +245,52 @@ def name_device(dev, label):
     return True
 
 
+# ---- apps using the internet --------------------------------------------------------
+def group_apps(raw, seconds):
+    """One row per app, biggest first, in megabits per second. Tiny amounts are left out."""
+    apps = {}
+    for r in raw:
+        a = apps.setdefault(r["name"], {"name": r["name"], "system": r["system"], "down": 0, "up": 0})
+        a["down"] += r["down"]
+        a["up"] += r["up"]
+        a["system"] = a["system"] and r["system"]
+    rows = []
+    for a in sorted(apps.values(), key=lambda a: (-(a["down"] + a["up"]), a["name"])):
+        down, up = a["down"] * 8 / 1e6 / seconds, a["up"] * 8 / 1e6 / seconds
+        if down + up < 0.01:
+            continue
+        level = "heavy" if down + up >= 5 else "some" if down + up >= 0.5 else "light"
+        rows.append({"name": a["name"], "system": a["system"], "down": round(down, 2), "up": round(up, 2), "level": level})
+    return rows[:40]
+
+
+def apps_job():
+    try:
+        raw = P.internet_apps()
+        with S.lock:
+            if raw is None:
+                S.apps_error = "failed"
+            else:
+                S.apps, S.apps_error = {"at": time.time(), "seconds": P.APP_SECONDS, "list": group_apps(raw, P.APP_SECONDS)}, None
+    except Exception:
+        with S.lock:
+            S.apps_error = "failed"
+    finally:
+        with S.lock:
+            S.apps_running = False
+
+
+def start_apps():
+    if not P.internet_apps:
+        return False
+    with S.lock:
+        if S.apps_running:
+            return False
+        S.apps_running, S.apps_error = True, None
+    threading.Thread(target=apps_job, daemon=True).start()
+    return True
+
+
 # ---- speed test -------------------------------------------------------------------
 def parse_curl_timing(text):
     """'<bytes> <start seconds> <end seconds> <http code>' -> megabits per second, or None."""
@@ -358,6 +406,10 @@ class State:
         self.devices_running = False
         self.devices_error = None
         self.devices_once = False
+        self.apps = None
+        self.apps_running = False
+        self.apps_error = None
+        self.apps_once = False
         self.week = None
         self.week_at = 0.0
 
@@ -450,6 +502,9 @@ def sampler():
             elif not S.devices_once and not S.scan_running:
                 S.devices_once = True
                 start_devices()
+            elif not S.apps_once and S.devices_once and not S.devices_running:
+                S.apps_once = True
+                start_apps()
             if t0 - saved_at > 30:
                 save_state()
                 H.save()
@@ -521,6 +576,7 @@ def snapshot():
         networks = {"last": S.networks, "running": S.scan_running, "error": S.scan_error}
         devices = {"last": json.loads(json.dumps(S.devices)) if S.devices else None,
                    "running": S.devices_running, "error": S.devices_error}
+        apps = {"supported": bool(P.internet_apps), "last": S.apps, "running": S.apps_running, "error": S.apps_error}
         air = verdict({k: list(v) for k, v in S.counters.items()}, S.airdrop)
         week, week_at = S.week, S.week_at
     if week is None or now - week_at > 30:
@@ -569,6 +625,7 @@ def snapshot():
         "airdrop": air,
         "networks": networks,
         "devices": devices,
+        "apps": apps,
         "week": week,
     }
 
@@ -651,6 +708,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(202, {"running": True})
         if self.path == "/api/devices":
             return self._json(202 if start_devices() else 409, {"running": True})
+        if self.path == "/api/apps":
+            return self._json(202 if start_apps() else 409, {"running": True})
         if self.path == "/api/scan":
             return self._json(202 if start_scan() else 409, {"running": True})
         if self.path == "/api/device-name":
