@@ -43,7 +43,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from advice import advise  # noqa: E402
+from advice import PROVIDER_GAP_MS, advise  # noqa: E402
 from apps import by_links, by_speed  # noqa: E402
 from memory import HICCUP_MS, History, KnownDevices, week_insight  # noqa: E402
 from util import IS_MAC, IS_WINDOWS, clean_name, data_dir, run, signal_word  # noqa: E402
@@ -67,6 +67,7 @@ MIN_COMPARE_S = 120     # seconds needed in each AirDrop state before giving a v
 IDLE_STOP_S = 10        # the page counts as closed this long after it stops asking
 QUIET_EVERY_S = 60      # while the page is closed: one small check this often
 QUIET_PINGS = 5
+SPEED_ADVICE_S = 24 * 3600     # an older speed test is still shown, but no longer advised on
 MAC_ADDR = re.compile(r"^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$")
 DEMO = next((a.split("=", 1)[1] if "=" in a else "mac" for a in sys.argv[1:] if a.startswith("--demo")), None)
 MEMORY = "--no-memory" not in sys.argv
@@ -85,6 +86,10 @@ def group_networks(raw, now=None):
     Names are set by whoever owns each router: shown as text only, never acted on."""
     found = raw["networks"]
     current = int(raw.get("current_channel") or 0)
+    band = raw.get("current_band")      # channel numbers repeat between bands: 37 on 6 GHz is not 37 on 5 GHz
+
+    def on_my_channel(channel, other_band):
+        return channel == current and (not band or not other_band or other_band == band)
     if raw.get("current_name"):
         mine = clean_name(raw["current_name"], 32)
     else:
@@ -94,7 +99,11 @@ def group_networks(raw, now=None):
     groups = {}
     for n in found:
         name = clean_name(n.get("name") or "", 32)
-        g = groups.setdefault(name, {"name": name, "rssi": -200, "bands": set(), "channels": set()})
+        g = groups.setdefault(name, {"name": name, "rssi": -200, "bands": set(), "channels": set(),
+                                    "shared_rssi": None})       # strongest radio on this computer's channel
+        if on_my_channel(int(n.get("channel") or 0), str(n.get("band") or "")[:8]):
+            strength = int(n.get("rssi") or -200)
+            g["shared_rssi"] = strength if g["shared_rssi"] is None else max(g["shared_rssi"], strength)
         g["rssi"] = max(g["rssi"], int(n.get("rssi") or -200))
         if n.get("band"):
             g["bands"].add(str(n["band"])[:8])
@@ -107,10 +116,11 @@ def group_networks(raw, now=None):
             "name": g["name"], "hidden": g["name"] == "", "mine": mine is not None and g["name"] == mine,
             "rssi": g["rssi"], "label": word, "bars": bars,
             "bands": sorted(g["bands"]), "channels": sorted(g["channels"]),
-            "same_channel": current in g["channels"],
+            "same_channel": g["shared_rssi"] is not None,
         })
     rows.sort(key=lambda r: (not r["mine"], -r["rssi"]))
-    sharing = sum(1 for r in rows if not r["mine"] and r["same_channel"] and r["rssi"] >= -75)
+    sharing = sum(1 for g in groups.values() if (mine is None or g["name"] != mine)
+                  and g["shared_rssi"] is not None and g["shared_rssi"] >= -75)
     return {"at": now or time.time(), "mine": mine, "channel": current, "sharing": sharing, "list": rows[:40]}
 
 
@@ -390,8 +400,10 @@ class State:
         self.net = None                                 # gateway, interface, own address, local network
         self.net_id = None                              # the router's hardware address: tells networks apart
         self.last_net_id = None                         # the last network this computer was on
+        self.gw_heard = False                           # has this network's router ever answered a ping?
         self.signal = None
         self.signal_at = 0.0
+        self.signal_read = False                        # has a reading finished, with or without a result?
         self.airdrop = "unknown"
         self.speed, self.counters = load_state()        # counters: [seconds watched, hiccups]
         self.speed_running = False
@@ -449,8 +461,9 @@ def forget_network():
     or blamed, on the new one. Call with S.lock held. The speed result is kept with its network's
     name on it (see speed_here), so it comes back if the computer does."""
     S.samples.clear()
+    S.gw_heard = False
     S.counters = {"on": [0, 0], "off": [0, 0]}
-    S.signal, S.signal_at = None, 0.0
+    S.signal, S.signal_at, S.signal_read = None, 0.0, False
     S.networks, S.scanned_once = None, False
     S.devices, S.devices_once = None, False
     S.week, S.week_at = None, 0.0
@@ -468,9 +481,16 @@ def quiet_check():
     gateway, net_id = refresh_net()
     if not gateway:
         return
+    readings = []
     for _ in range(QUIET_PINGS):
-        H.add(net_id, time.time(), ping_once(gateway))
+        readings.append((time.time(), ping_once(gateway)))
         time.sleep(0.2)
+    with S.lock:
+        S.gw_heard = S.gw_heard or any(ms is not None for _, ms in readings)
+        heard = S.gw_heard
+    if heard:                       # a router that never answers pings says nothing about the Wi-Fi
+        for when, ms in readings:
+            H.add(net_id, when, ms)
     H.save()
 
 
@@ -500,6 +520,8 @@ def sampler():
         except Exception:
             pass
         finally:
+            with S.lock:
+                S.signal_read = True
             signal_busy.clear()
 
     while True:
@@ -556,13 +578,16 @@ def sampler():
             with S.lock:
                 busy = S.speed_running or S.scan_running or S.devices_running
                 S.samples.append({"t": t0, "gw": result.get("gw"), "net": result.get("net"), "busy": busy})
-                if gw and not busy and S.airdrop in S.counters:
+                if result.get("gw") is not None:
+                    S.gw_heard = True
+                heard = S.gw_heard
+                if gw and heard and not busy and S.airdrop in S.counters:
                     c = S.counters[S.airdrop]
                     c[0] += 1
                     if is_hiccup(result.get("gw")):
                         c[1] += 1
                 net_id = S.net_id
-            if gw and not busy:
+            if gw and heard and not busy:
                 H.add(net_id, t0, result.get("gw"))
         except Exception:
             pass                # one bad reading must not stop the measuring
@@ -598,6 +623,7 @@ def snapshot():
         gateway = S.net["gateway"] if S.net else None
         net_id = S.net_id
         signal = dict(S.signal) if S.signal else None
+        signal_read = S.signal_read
         speed = speed_here(net_id)
         running, speed_error = S.speed_running, S.speed_error
         networks = {"last": S.networks, "running": S.scan_running, "error": S.scan_error}
@@ -606,6 +632,7 @@ def snapshot():
         apps = {"last": S.apps, "running": S.apps_running, "error": S.apps_error}
         air = verdict({k: list(v) for k, v in S.counters.items()}, S.airdrop)
         week, week_at = S.week, S.week_at
+        gw_heard = S.gw_heard
     if week is None or now - week_at > 30:
         week = week_insight(H.hours(net_id)) if net_id else week_insight({})
         with S.lock:
@@ -614,8 +641,15 @@ def snapshot():
     # the chart but say nothing about the network, so the verdict is made from the calm ones only.
     calm = [s for s in recent if not s["busy"]]
     answered = [s["gw"] for s in calm if s["gw"] is not None]
-    hiccups = sum(1 for s in calm if is_hiccup(s["gw"]))
-    lost = sum(1 for s in calm if s["gw"] is None)
+    # Some routers never answer pings. If the internet answers through one, judge by the internet's
+    # answers instead, with more room for delay because they travel much further.
+    router_silent = bool(gateway) and not gw_heard and not answered and any(s["net"] is not None for s in calm)
+    if router_silent:
+        hiccups = sum(1 for s in calm if s["net"] is None or s["net"] > PROVIDER_GAP_MS)
+        lost = sum(1 for s in calm if s["net"] is None)
+    else:
+        hiccups = sum(1 for s in calm if is_hiccup(s["gw"]))
+        lost = sum(1 for s in calm if s["gw"] is None)
     last5 = calm[-5:]
     if len(calm) < 5:
         level = "starting"
@@ -632,6 +666,7 @@ def snapshot():
     net_ok = [s["net"] for s in calm if s["net"] is not None]
     status = {
         "level": level,
+        "router_silent": router_silent,
         "seconds": len(recent),
         "hiccups": hiccups,
         "lost": lost,
@@ -640,6 +675,7 @@ def snapshot():
         "internet_ms": round(statistics.median(net_ok), 1) if net_ok else None,
     }
     new_devices = sum(1 for d in devices["last"]["list"] if d["new"]) if devices["last"] else 0
+    recent_speed = speed if speed and now - speed["at"] <= SPEED_ADVICE_S else None
     return {
         "now": now,
         "platform": P.NAME,
@@ -648,9 +684,10 @@ def snapshot():
         "window": WINDOW,
         "memory": MEMORY,
         "status": status,
-        "advice": advise(status, signal, speed, air, networks["last"], new_devices, week, P.NAME),
+        "advice": advise(status, signal, recent_speed, air, networks["last"], new_devices, week, P.NAME),
         "series": [{"ago": round(now - s["t"], 1), "ms": s["gw"], "net": s["net"], "busy": s["busy"]} for s in recent],
         "signal": signal,
+        "signal_read": signal_read,
         "speed": {"last": speed, "running": running, "error": speed_error},
         "airdrop": air,
         "networks": networks,
@@ -717,7 +754,10 @@ class Handler(BaseHTTPRequestHandler):
             if DEMO:
                 import demo
                 return self._json(200, demo.snapshot(DEMO))
-            S.last_poll = time.time()
+            # Another website can send this request, though it cannot read the answer. It cannot add the
+            # header, so only this page counts as open and starts the measuring.
+            if self.headers.get("X-WifiTuner") == "1":
+                S.last_poll = time.time()
             return self._json(200, snapshot())
         return self._send(404, "not found", "text/plain")
 

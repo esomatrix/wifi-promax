@@ -9,6 +9,7 @@ address, so readings from a cafe never mix with readings from home.
 import json
 import os
 import statistics
+import tempfile
 import threading
 import time
 
@@ -29,15 +30,23 @@ def _load(path):
         return {}
 
 
+# One save at a time: several threads save, and an older copy must never land on top of a newer one.
+_SAVING = threading.RLock()
+
+
 def _save(path, data):
-    try:
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f)
-        os.replace(tmp, path)
-    except OSError:
-        pass
+    tmp = None
+    with _SAVING:
+        try:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=os.path.dirname(path),
+                                             suffix=".tmp", delete=False) as f:
+                tmp = f.name
+                json.dump(data, f)
+            os.replace(tmp, path)
+        except OSError:
+            if tmp and os.path.exists(tmp):
+                os.remove(tmp)
 
 
 # ---- week memory -------------------------------------------------------------------
@@ -71,6 +80,10 @@ class History:
 
     def save(self, now=None):
         cutoff = (now or time.time()) - KEEP_HOURS * HOUR
+        with _SAVING:
+            self._write(cutoff)
+
+    def _write(self, cutoff):
         with self.lock:
             for net_id in list(self.data):
                 kept = {k: v for k, v in self.data[net_id].items() if int(k) >= cutoff}
@@ -172,6 +185,7 @@ class KnownDevices:
         return view
 
     def save(self):
-        with self.lock:
-            snapshot = json.loads(json.dumps(self.data))
-        _save(self.path, snapshot)
+        with _SAVING:
+            with self.lock:
+                snapshot = json.loads(json.dumps(self.data))
+            _save(self.path, snapshot)

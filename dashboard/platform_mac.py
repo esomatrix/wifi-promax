@@ -33,6 +33,17 @@ def parse_route(text):
     return (gw if gw and IPV4.match(gw) else None), (i.group(1) if i else None)
 
 
+def parse_netstat_route(text):
+    """Reads `netstat -rn -f inet`. The first default route through a router on Wi-Fi or a cable (en0, en1...)."""
+    for line in text.splitlines():
+        cols = line.split()
+        if len(cols) >= 4 and cols[0] == "default" and IPV4.match(cols[1]):
+            iface = next((c for c in cols[2:] if re.match(r"en\d+$", c)), None)
+            if iface:
+                return cols[1], iface
+    return None, None
+
+
 def parse_ifconfig(text):
     m = re.search(r"inet (\d+\.\d+\.\d+\.\d+) netmask (0x[0-9a-f]{8})", text)
     if not m:
@@ -42,6 +53,10 @@ def parse_ifconfig(text):
 
 def net_info():
     gateway, iface = parse_route(run(["/sbin/route", "-n", "get", "default"]))
+    if not gateway or (iface or "").startswith("utun"):         # a VPN took over: find the router behind it
+        behind = parse_netstat_route(run(["/usr/sbin/netstat", "-rn", "-f", "inet"]))
+        if behind[0]:
+            gateway, iface = behind
     ip, bits = parse_ifconfig(run(["/sbin/ifconfig", iface])) if iface else (None, None)
     network = ipaddress.ip_network("%s/%d" % (ip, bits), strict=False) if ip else None
     return {"gateway": gateway, "iface": iface, "ip": ip, "network": network}
@@ -87,7 +102,7 @@ def scan_networks(here):
     try:
         raw = json.loads(out.strip().split("\n")[-1])
         return {"current_channel": int(raw.get("current_channel") or 0), "current_name": None,
-                "networks": raw["networks"]}
+                "current_band": raw.get("current_band"), "networks": raw["networks"]}
     except Exception:
         return None
 

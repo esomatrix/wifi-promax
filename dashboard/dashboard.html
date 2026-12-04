@@ -473,7 +473,7 @@
     signal: 'Signal', sig_strong: 'Strong', sig_good: 'Good', sig_weak: 'Weak', sig_poor: 'Poor',
     sigDbm: function (v) { return minus(v.v) + ' dBm' + (v.band ? ' on ' + v.band : '') + '. Closer to 0 is stronger.'; },
     sigPct: function (v) { return v.v + '%' + (v.band ? ' on ' + v.band : '') + '. Closer to 100 is stronger.'; },
-    sigReading: 'Reading the signal.', sigOff: 'Wi-Fi is not connected.',
+    sigReading: 'Reading the signal.', sigNone: 'No Wi-Fi signal to read. This computer may be using a cable.', sigOff: 'Wi-Fi is not connected.',
     speed: 'Speed', testSpeed: 'Test speed', testing: 'Testing', speedNote: 'Uses about 10 MB. Takes 20 seconds.',
     speedRunning: 'About 20 seconds. The chart may jump while it runs.',
     mbps: function (v) { return v.v + ' Mbps'; },
@@ -483,7 +483,7 @@
     delay: 'Typical delay', ms: function (v) { return v.v + ' ms'; },
     quick: 'Quick.', bitSlow: 'A little slow.', slow: 'Slow.',
     delaySub: function (v) { return v.q + ' How long the router takes to answer. Under 30 is great.' + (v.net != null ? ' Internet: ' + v.net + ' ms.' : ''); },
-    waiting: 'Waiting for readings.',
+    waiting: 'Waiting for readings.', routerSilent: 'Your router does not answer this check, so the internet is measured instead.',
     netsTitle: 'Wi-Fi networks around you', scanNote: 'Takes 5 seconds. Causes one hiccup.', scanAgain: 'Scan again', scanning: 'Scanning',
     scanningLong: 'Scanning. About 5 seconds.', notScanned: 'Not scanned yet.',
     scanFailed: 'The scan did not work. Press Scan again to retry.',
@@ -620,7 +620,7 @@
     signal: 'الإشارة', sig_strong: 'قوية', sig_good: 'جيدة', sig_weak: 'ضعيفة', sig_poor: 'ضعيفة جداً',
     sigDbm: function (v) { return L(minus(v.v) + ' dBm') + (v.band ? ' على ' + L(v.band) : '') + '. كل ما اقترب الرقم من ' + L(0) + ' كانت أقوى.'; },
     sigPct: function (v) { return L(v.v + '%') + (v.band ? ' على ' + L(v.band) : '') + '. كل ما اقترب الرقم من ' + L(100) + ' كانت أقوى.'; },
-    sigReading: 'نقرأ الإشارة.', sigOff: 'الواي فاي غير متصل.',
+    sigReading: 'نقرأ الإشارة.', sigNone: 'ما في إشارة واي فاي نقرأها. ممكن الكمبيوتر موصول بكيبل.', sigOff: 'الواي فاي غير متصل.',
     speed: 'السرعة', testSpeed: '⁦Speed Test⁩', testing: 'جاري الاختبار',
     speedNote: 'يستهلك حوالي ⁦10 MB⁩ ويأخذ ⁦20⁩ ثانية.',
     speedRunning: 'حوالي ⁦20⁩ ثانية. ممكن الرسم يقفز وقت الاختبار.',
@@ -631,7 +631,7 @@
     delay: 'التأخير المعتاد', ms: function (v) { return L(v.v + ' ms'); },
     quick: 'سريع.', bitSlow: 'بطيء شوية.', slow: 'بطيء.',
     delaySub: function (v) { return v.q + ' هذا وقت رد الراوتر. أقل من ' + L(30) + ' ممتاز.' + (v.net != null ? ' الإنترنت: ' + L(v.net + ' ms') + '.' + RLM : ''); },
-    waiting: 'ننتظر القراءات.',
+    waiting: 'ننتظر القراءات.', routerSilent: 'الراوتر لا يرد على هذا الفحص، لذلك نقيس الإنترنت بداله.',
     netsTitle: 'شبكات الواي فاي حولك', scanNote: 'يأخذ ⁦5⁩ ثواني ويسبب تقطيعة واحدة.', scanAgain: 'اعمل ⁦Scan⁩', scanning: 'جاري الـ ⁦Scan⁩',
     scanningLong: 'جاري الـ ⁦Scan⁩.‏ حوالي ⁦5⁩ ثواني.', notScanned: 'لسه ما عملنا ⁦Scan⁩.‏',
     scanFailed: 'الـ ⁦Scan⁩ ما اشتغل. جرّب مرة ثانية.',
@@ -765,7 +765,7 @@
     signal: 'Signal', sig_strong: 'Stark', sig_good: 'Bra', sig_weak: 'Svag', sig_poor: 'Mycket svag',
     sigDbm: function (v) { return minus(v.v) + ' dBm' + (v.band ? ' på ' + v.band : '') + '. Ju närmare 0, desto starkare.'; },
     sigPct: function (v) { return v.v + ' %' + (v.band ? ' på ' + v.band : '') + '. Ju närmare 100, desto starkare.'; },
-    sigReading: 'Läser av signalen.', sigOff: 'Wifi är inte anslutet.',
+    sigReading: 'Läser av signalen.', sigNone: 'Det finns ingen wifisignal att läsa av. Datorn kanske använder kabel.', sigOff: 'Wifi är inte anslutet.',
     speed: 'Hastighet', testSpeed: 'Testa hastigheten', testing: 'Testar', speedNote: 'Drar cirka 10 MB och tar 20 sekunder.',
     speedRunning: 'Tar ungefär 20 sekunder. Diagrammet kan hoppa under tiden.',
     mbps: function (v) { return v.v + ' Mbit/s'; },
@@ -775,7 +775,7 @@
     delay: 'Normal svarstid', ms: function (v) { return v.v + ' ms'; },
     quick: 'Snabbt.', bitSlow: 'Lite långsamt.', slow: 'Långsamt.',
     delaySub: function (v) { return v.q + ' Så lång tid tar det för routern att svara. Under 30 är riktigt bra.' + (v.net != null ? ' Internet: ' + v.net + ' ms.' : ''); },
-    waiting: 'Väntar på mätningar.',
+    waiting: 'Väntar på mätningar.', routerSilent: 'Routern svarar inte på den här kontrollen, så internet mäts i stället.',
     netsTitle: 'Wifi-nätverk i närheten', scanNote: 'Tar 5 sekunder. Wifit hackar till en gång.', scanAgain: 'Sök igen', scanning: 'Söker',
     scanningLong: 'Söker. Det tar ungefär 5 sekunder.', notScanned: 'Ingen sökning gjord än.',
     scanFailed: 'Sökningen fungerade inte. Klicka på Sök igen.',
@@ -977,10 +977,10 @@
   }
   function renderHops(d) {
     var st = d.status, lv = st.level, live = lv !== 'starting' && lv !== 'paused';
-    var wifi = st.typical_ms, net = st.internet_ms != null && wifi != null ? Math.max(0, st.internet_ms - wifi) : null;
+    var wifi = st.typical_ms, net = st.internet_ms != null && wifi != null ? Math.max(0, st.internet_ms - wifi) : st.router_silent ? st.internet_ms : null;
     var wDead = live && lv === 'offline', nDead = live && (lv === 'offline' || lv === 'no_internet');
     var stalls = lv === 'hiccup' || lv === 'rough';
-    var wTone = !live ? 'idle' : wDead || lv === 'rough' ? 'bad' : lv === 'hiccup' ? 'warn' : hopTone(wifi, 30, 80);
+    var wTone = !live || st.router_silent ? 'idle' : wDead || lv === 'rough' ? 'bad' : lv === 'hiccup' ? 'warn' : hopTone(wifi, 30, 80);
     var nTone = !live ? 'idle' : nDead ? 'bad' : hopTone(net, 100, 250);
     setHop('hopWifi', wTone, live ? wifi : null, t('hopWifi'), wDead, stalls ? t('w_' + lv) : t('tone_' + wTone));
     setHop('hopNet', nTone, live ? net : null, t('hopInternet'), nDead, t('tone_' + nTone));
@@ -1017,7 +1017,7 @@
       $('sigSub').textContent = sig.quality != null ? t('sigPct', { v: sig.quality, band: sig.band }) : t('sigDbm', { v: sig.rssi, band: sig.band });
     } else {
       $('sigValue').textContent = '–';
-      $('sigSub').textContent = d.connected || d.status.level === 'starting' ? t('sigReading') : t('sigOff');
+      $('sigSub').textContent = d.connected && d.signal_read ? t('sigNone') : d.connected || d.status.level === 'starting' ? t('sigReading') : t('sigOff');
     }
     var sp = d.speed, btn = $('spdBtn');
     btn.disabled = sp.running;
@@ -1040,7 +1040,7 @@
       $('dlySub').textContent = t('delaySub', { q: q, net: st.internet_ms != null ? Math.round(st.internet_ms) : null });
     } else {
       $('dlyValue').textContent = '–';
-      $('dlySub').textContent = t('waiting');
+      $('dlySub').textContent = st.router_silent ? t('routerSilent') : t('waiting');
     }
   }
 
@@ -1241,11 +1241,12 @@
       svg('circle', { cx: W - m.r + 8, cy: y, r: 4, fill: tag.color }, chart);
       svg('text', { x: W - m.r + 16, y: y + 4, 'text-anchor': 'start', direction: 'ltr' }, chart).textContent = tag.text;
     });
+    var silent = d && d.status && d.status.router_silent;     // no crosses for a router that never answers
     series.forEach(function (s) {
-      if (s.ms == null) {
+      if (s.ms == null && !silent) {
         var x = X(s.ago), y = m.t + 4;
         svg('path', { d: 'M' + (x - 4) + ' ' + (y - 4) + 'l8 8M' + (x + 4) + ' ' + (y - 4) + 'l-8 8', stroke: C.bad, 'stroke-width': 2, 'stroke-linecap': 'round' }, chart);
-      } else if (s.ms > line) {
+      } else if (s.ms != null && s.ms > line) {
         svg('circle', { cx: X(s.ago), cy: Y(s.ms), r: 4, fill: C.warn, stroke: C.panel, 'stroke-width': 2 }, chart);
       }
     });
@@ -1413,7 +1414,7 @@
     if (last) render(last); else blank();
   }
   function tick() {
-    fetch('/api/live', { cache: 'no-store' })
+    fetch('/api/live', { cache: 'no-store', headers: { 'X-WifiTuner': '1' } })
       .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
       .then(function (d) { fails = 0; render(d); })
       .catch(function () { fails++; if (fails >= 3) paused(); })

@@ -137,7 +137,10 @@ def scan_networks(here):
         networks, name, channel = parse_nmcli_wifi(run(cmd, timeout=20))
     if not networks:
         return None
-    return {"current_channel": channel or 0, "current_name": name or None, "networks": networks}
+    bands = {n["band"] for n in networks if n["name"] == name and n["channel"] == channel}
+    band = bands.pop() if len(bands) == 1 else None
+    return {"current_channel": channel or 0, "current_name": name or None, "current_band": band,
+            "networks": networks}
 
 
 # ---- devices on the local network -------------------------------------------------

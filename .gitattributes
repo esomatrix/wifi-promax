@@ -4,3 +4,5 @@
 *.py text eol=lf
 *.swift text eol=lf
 *.bat text eol=crlf
+linux/wifi-promax text eol=lf
+*.desktop text eol=lf

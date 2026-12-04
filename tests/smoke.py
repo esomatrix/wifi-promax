@@ -45,7 +45,7 @@ def main():
         began = time.time()
         give_up = began + 120          # a network that ignores pings makes every reading slow
         while time.time() < give_up:
-            status, body = get("/api/live")
+            status, body = get("/api/live", headers={"X-WifiTuner": "1"})
             assert status == 200, status
             live = json.loads(body)
             if len(live["series"]) >= 5 and time.time() - began >= 12:

@@ -8,16 +8,19 @@ STATUS: written from the documented output of these tools and checked against
 sample text in tests/. It has not yet been run on a real Windows computer with Wi-Fi.
 """
 import csv
+import ctypes
 import io
 import ipaddress
 import re
 import socket
+import time
 
 from apps import is_internet
 from util import band_for_channel, clean_name, quality_to_rssi, run, signal_word
 
 NAME = "windows"
 IP = r"\d{1,3}(?:\.\d{1,3}){3}"
+SCAN_WAIT_S = 4             # Windows asks drivers to finish a scan within this long
 CHANNEL_WORDS = ("channel", "kanal", "canal", "canale", "kanaal")
 
 
@@ -27,8 +30,9 @@ def ping_cmd(host):
 
 
 def parse_ping(text):
-    """'time=5ms' and 'time<1ms' in English; other languages keep the '=5ms' shape."""
-    m = re.search(r"[=<]\s*(\d+)\s*ms", text)
+    """'time=5ms' and 'time<1ms' in English; other languages keep the '=5ms' shape.
+    Russian writes the unit in its own letters."""
+    m = re.search(r"[=<]\s*(\d+)\s*(?:ms|мс)", text)
     return float(m.group(1)) if m else None
 
 
@@ -140,12 +144,48 @@ def parse_wlan_networks(text):
     return networks
 
 
+class _Interface(ctypes.Structure):            # WLAN_INTERFACE_INFO
+    _fields_ = [("guid", ctypes.c_ubyte * 16), ("description", ctypes.c_uint16 * 256), ("state", ctypes.c_int)]
+
+
+class _Interfaces(ctypes.Structure):           # WLAN_INTERFACE_INFO_LIST, which holds `count` of them
+    _fields_ = [("count", ctypes.c_uint32), ("index", ctypes.c_uint32), ("first", _Interface * 1)]
+
+
+def request_scan():
+    """Asks every Wi-Fi card to look around now. netsh only prints what Windows already remembers,
+    which is often just the network in use. True if a scan was started."""
+    try:
+        wlan = ctypes.WinDLL("wlanapi")
+        handle, version = ctypes.c_void_p(), ctypes.c_uint32()
+        if wlan.WlanOpenHandle(2, None, ctypes.byref(version), ctypes.byref(handle)):
+            return False
+        try:
+            found = ctypes.POINTER(_Interfaces)()
+            if wlan.WlanEnumInterfaces(handle, None, ctypes.byref(found)):
+                return False
+            try:
+                cards = ctypes.cast(found.contents.first, ctypes.POINTER(_Interface))
+                results = [wlan.WlanScan(handle, ctypes.byref(cards[i].guid), None, None, None)
+                           for i in range(found.contents.count)]
+                return 0 in results
+            finally:
+                wlan.WlanFreeMemory(found)
+        finally:
+            wlan.WlanCloseHandle(handle, None)
+    except (AttributeError, OSError):          # no WLAN service, or not Windows
+        return False
+
+
 def scan_networks(here):
+    if request_scan():
+        time.sleep(SCAN_WAIT_S)
     networks = parse_wlan_networks(run(["netsh", "wlan", "show", "networks", "mode=bssid"], timeout=20))
-    _, name, channel = parse_wlan_interface(run(["netsh", "wlan", "show", "interfaces"]))
+    signal, name, channel = parse_wlan_interface(run(["netsh", "wlan", "show", "interfaces"]))
     if not networks:
         return None
-    return {"current_channel": channel or 0, "current_name": name or None, "networks": networks}
+    return {"current_channel": channel or 0, "current_name": name or None,
+            "current_band": signal["band"] if signal else None, "networks": networks}
 
 
 # ---- devices on the local network -------------------------------------------------

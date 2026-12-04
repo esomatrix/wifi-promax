@@ -87,7 +87,7 @@ def snapshot(platform="mac"):
     ]
     if platform == "windows":
         apps = [{"name": a["name"], "system": a["system"], "links": n} for a, n in zip(apps, (14, 9, 3, 2))]
-    status = {"level": "hiccup", "seconds": 60, "hiccups": hiccups, "lost": 1,
+    status = {"level": "hiccup", "router_silent": False, "seconds": 60, "hiccups": hiccups, "lost": 1,
               "steady_pct": round(100.0 * (60 - hiccups) / 60), "typical_ms": 6.4, "internet_ms": 18.0}
     speed = {"down": 48.2, "up": 11.6, "at": now - 600}
     week = _week(now)
@@ -97,7 +97,7 @@ def snapshot(platform="mac"):
         "status": status,
         "advice": advise(status, signal, speed, airdrop, networks, 1, week, platform),
         "series": series,
-        "signal": signal,
+        "signal": signal, "signal_read": True,
         "speed": {"last": speed, "running": False, "error": None},
         "airdrop": airdrop,
         "networks": {"last": networks, "running": False, "error": None},

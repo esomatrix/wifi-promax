@@ -66,6 +66,11 @@ def add_file(archive, path, name, mode=0o644):
     archive.addfile(*archive_entry(path.read_bytes(), name, mode))
 
 
+def add_text(archive, path, name, mode=0o644):
+    """For files Linux reads: a Windows checkout may have given them line endings that break them."""
+    archive.addfile(*archive_entry(path.read_bytes().replace(b"\r\n", b"\n"), name, mode))
+
+
 def add_runtime(archive, runtime):
     with tarfile.open(runtime, "r|gz") as upstream:
         for entry in upstream:
@@ -89,15 +94,15 @@ def add_runtime(archive, runtime):
 def data_archive(dest, runtime, root):
     with tarfile.open(dest, "w:xz", format=tarfile.GNU_FORMAT, preset=3) as archive:
         add_runtime(archive, runtime)
-        add_file(archive, SOURCE / "launcher.py", INSTALL_ROOT / "launcher.py")
-        add_file(archive, SOURCE / "wifi-promax", "usr/bin/wifi-promax", 0o755)
+        add_text(archive, SOURCE / "launcher.py", INSTALL_ROOT / "launcher.py")
+        add_text(archive, SOURCE / "wifi-promax", "usr/bin/wifi-promax", 0o755)
         desktop = "io.github.esomatrix.WifiProMax"
-        add_file(archive, SOURCE / f"{desktop}.desktop", f"usr/share/applications/{desktop}.desktop")
+        add_text(archive, SOURCE / f"{desktop}.desktop", f"usr/share/applications/{desktop}.desktop")
         add_file(archive, root / "docs" / "icon.png", f"usr/share/pixmaps/{desktop}.png")
         add_file(archive, root / "LICENSE", "usr/share/doc/wifi-promax/copyright")
         dashboard = root / "dashboard"
         for path in sorted([*dashboard.glob("*.py"), dashboard / "dashboard.html"]):
-            add_file(archive, path, INSTALL_ROOT / "dashboard" / path.name)
+            add_text(archive, path, INSTALL_ROOT / "dashboard" / path.name)
         return (sum(item.size for item in archive.getmembers()) + 1023) // 1024
 
 
