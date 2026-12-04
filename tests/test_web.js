@@ -31,7 +31,14 @@ eq(W.verdict(near(24), near(22, 25, 90), 30), 'wifi', 'stalls away from the rout
 eq(W.verdict(near(24), { dead: true }, 30), 'wifi_dead', 'no connection in the far spot');
 eq(W.verdict(near(24), near(23), 100), 'provider', '24 of 100 beside the router');
 eq(W.verdict(near(4), near(4), null), 'provider_or_plan', 'slow, plan unknown');
-eq(W.verdict(near(50, 400), near(50, 410), 60), 'provider', 'long delay beside the router');
+eq(W.verdict(near(50, 400), near(50, 410), 60), 'late', 'fast, but late answers in both spots');
+eq(W.verdict(near(50, 400), near(50, 410), null), 'late', 'fast, but late answers, plan unknown');
+eq(W.verdict(near(50, 300), near(10, 310), 60), 'late_wifi', 'late in both spots and a big drop');
+eq(W.verdict(near(389, 426), near(10, 83), null), 'wifi', 'one late moment beside a fast router is not a fault');
+eq(W.verdict(near(389, 426), near(380, 83), null), 'good', 'one late moment, fine everywhere else');
+eq(W.verdict(near(427, 73), near(52, 78), null), 'wifi', 'fast beside the router, much less where you sit');
+eq(W.verdict(near(50, 400), { dead: true }, null), 'wifi_dead', 'late beside the router, nothing far away');
+eq(W.verdict(near(20, 400), near(20, 410), 100), 'provider', 'slow and late');
 eq(W.verdict(near(20), near(5), 100), 'both', 'two problems');
 eq(W.verdict(near(95), near(92), 1000), 'good', 'fast lines are beyond this check');
 eq(W.verdict(near(400), near(120), 500), 'good', 'both above what it can judge');
