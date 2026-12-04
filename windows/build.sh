@@ -99,7 +99,7 @@ for arch in x64 arm64; do
   rm -f "$PAY/Wifi ProMax.pdb"
 
   # the app itself: the same dashboard as everywhere, and the Windows start file
-  cp windows/wifi_promax.py windows/WifiProMax.ico "$PAY/app/"
+  cp windows/wifi_promax.py windows/tray.py windows/WifiProMax.ico windows/WifiProMaxTray.ico windows/WifiProMaxTrayLight.ico "$PAY/app/"
   cp dashboard/*.py dashboard/dashboard.html "$PAY/app/dashboard/"
   rm -f "$PAY/app/dashboard/platform_mac.py" "$PAY/app/dashboard/platform_linux.py"
   cp LICENSE "$PAY/LICENSE.txt"

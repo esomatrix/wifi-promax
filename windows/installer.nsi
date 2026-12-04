@@ -38,7 +38,7 @@ VIAddVersionKey "LegalCopyright" "MIT License"
 !define MUI_WELCOMEPAGE_TEXT "This puts ${APP} ${VERSION} on this computer, for you only.$\r$\n$\r$\nIt shows live how your Wi-Fi and internet are doing. It needs nothing else installed and does not ask for an administrator.$\r$\n$\r$\nPress Install to continue."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${EXE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Open ${APP} now"
-!define MUI_FINISHPAGE_TEXT "${APP} is installed. You will find it in the Start menu.$\r$\n$\r$\nTo stop it, close its small window."
+!define MUI_FINISHPAGE_TEXT "${APP} is installed. You will find it in the Start menu.$\r$\n$\r$\nMinimize its small window to keep it next to the clock. To stop it, close the window."
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES

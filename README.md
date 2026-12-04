@@ -60,7 +60,7 @@ No account is needed. The apps bring everything they need, including Python.
 sudo apt install ./wifi-promax_1.3.0_*.deb
 ```
 
-To stop Wifi ProMax, close its window. To let it remember your week, leave it open.
+To stop Wifi ProMax, close its window. To let it remember your week, leave it open. On Windows, a build made from this source also puts an icon next to the clock: minimize the window to keep only the icon.
 
 #### Without installing an app
 

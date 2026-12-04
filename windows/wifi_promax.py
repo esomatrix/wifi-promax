@@ -1,8 +1,9 @@
 """Wifi ProMax for Windows: what the Start menu entry runs.
 
 It starts the dashboard inside this one program, opens it in the default browser and shows a
-small window. Closing that window stops Wifi ProMax. Starting it a second time only shows the
-dashboard that is already running.
+small window. Minimizing that window puts it away next to the clock, where an icon stays while
+Wifi ProMax runs. Closing the window, or Quit on the icon, stops Wifi ProMax. Starting it a
+second time only shows the dashboard that is already running.
 
 "Wifi ProMax.exe" (launcher.c) runs this file with the Python that is installed next to it.
 """
@@ -18,6 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAME = "Wifi ProMax"
 MUTEX = "WifiProMax.Running"        # installer.nsi looks for the same name to see if the app is open
 ICON = os.path.join(HERE, "WifiProMax.ico")
+TRAY_ICON = os.path.join(HERE, "WifiProMaxTray.ico")      # see make_tray_icon.py
+TRAY_ICON_LIGHT = os.path.join(HERE, "WifiProMaxTrayLight.ico")
 ALREADY_EXISTS = 183
 IS_WINDOWS = sys.platform.startswith("win")
 
@@ -92,6 +95,45 @@ def show_running(server, port_file, wait=8):
         time.sleep(0.5)
 
 
+def add_tray(root, url):
+    """Puts the icon next to the clock and returns it, or None if that is not possible: the window
+    then stays an ordinary one. Minimizing hides the window only while there is an icon to bring it back."""
+    if not IS_WINDOWS:
+        return None
+    try:
+        if HERE not in sys.path:                # "Wifi ProMax.exe" runs Python with -I, which leaves it out
+            sys.path.insert(0, HERE)
+        import tray
+        icon = tray.Tray(TRAY_ICON, "Wifi ProMax is running",
+                         [("open", "Open dashboard"), ("show", "Show window"), ("quit", "Quit")],
+                         light_file=TRAY_ICON_LIGHT)
+    except Exception:
+        traceback.print_exc()
+        return None
+
+    def minimized(event):
+        if event.widget is root and root.state() == "iconic":
+            root.withdraw()
+
+    def listen():
+        while not icon.events.empty():
+            event = icon.events.get()
+            if event == "quit":
+                root.destroy()
+                return
+            if event == "open":
+                webbrowser.open(url)
+            else:
+                root.deiconify()
+                root.lift()
+                root.focus_force()
+        root.after(200, listen)
+
+    root.bind("<Unmap>", minimized)
+    root.after(200, listen)
+    return icon
+
+
 def window(url):
     """The small window. Returns when the person closes it or presses Quit."""
     try:
@@ -113,7 +155,8 @@ def window(url):
     box = ttk.Frame(root, padding=22)
     box.grid()
     ttk.Label(box, text="Wifi ProMax is running", font=("Segoe UI", 13, "bold")).grid(sticky="w", columnspan=2)
-    ttk.Label(box, text="The dashboard is open in your browser.\nClose this window to stop Wifi ProMax.",
+    ttk.Label(box, text="The dashboard is open in your browser.\nMinimize to keep it next to the clock.\n"
+                   "Close this window to stop Wifi ProMax.",
               justify="left").grid(sticky="w", columnspan=2, pady=(6, 16))
     ttk.Button(box, text="Open dashboard", command=lambda: webbrowser.open(url)).grid(row=2, column=0, sticky="w")
     ttk.Button(box, text="Quit", command=root.destroy).grid(row=2, column=1, sticky="e", padx=(40, 0))
@@ -122,7 +165,12 @@ def window(url):
     y = (root.winfo_screenheight() - root.winfo_height()) // 3
     root.geometry("+%d+%d" % (x, y))
     root.after(300, lambda: webbrowser.open(url))   # after the window, so the browser ends up in front
-    root.mainloop()
+    icon = add_tray(root, url)
+    try:
+        root.mainloop()
+    finally:
+        if icon:
+            icon.close()
 
 
 def main():
